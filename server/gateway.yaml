@@ -1,0 +1,44 @@
+# Спецификация API Gateway (Yandex Cloud) для синхронизации прогресса.
+# Функция bio-quiz-sync: d4e0s8cpd476ondghmjo (каталог biology-quiz).
+# Сервисный аккаунт bio-quiz-sync: роль functions.functionInvoker (вызов функции).
+# Ключ передаётся в заголовке X-Bio-Key: заголовок Authorization шлюз функции не передаёт.
+# Ограничение частоты — в самой функции (расширение шлюза для лимитов требует платного SWS).
+openapi: 3.0.0
+info:
+  title: bio-quiz-sync
+  version: 1.0.0
+x-yc-apigateway:
+  cors:
+    origin:
+      - https://vladasru-alt.github.io
+      - http://localhost:8753
+    methods: [GET, POST, DELETE, OPTIONS]
+    allowedHeaders: [Content-Type, X-Bio-Key]
+    maxAge: 3600
+paths:
+  /v1/{action}:
+    parameters:
+      - name: action
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [pair, sync, view, rotate, student]
+    get:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: d4e0s8cpd476ondghmjo
+        tag: $latest
+        service_account_id: aje9bsar5bc80e1ospoe
+    post:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: d4e0s8cpd476ondghmjo
+        tag: $latest
+        service_account_id: aje9bsar5bc80e1ospoe
+    delete:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: d4e0s8cpd476ondghmjo
+        tag: $latest
+        service_account_id: aje9bsar5bc80e1ospoe

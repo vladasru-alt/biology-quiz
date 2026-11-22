@@ -123,6 +123,7 @@
   - просмотр и сведение: `show.js`, `diff-chapter.js`, `merge.js`;
   - выгрузка: `dump.js`;
   - подсчёты по данным ученика: `stats-check.js` — проверка `stats.js`;
+  - сервер синхронизации для взрослого, если он нужен: `server-check.js` — проверка `server/core.js` (устройство сервера — `plan/backend-plan.md`);
   - линтеры: `lint-bank.js` (главы, темы и рисунки), `lint-result.js`, `check-fix.js`, `check-new.js`, `lint-game.js` (тексты героев);
   - языковые сканеры: `lang-scan.js`, `lang-kanc.js`, `lang-check.js`;
   - сводки процессов: `review-summary.js`, `gaps-save.js`;
