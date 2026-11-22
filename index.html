@@ -514,6 +514,7 @@
 </div>
 
 <script src="quiz-data.js"></script>
+<script src="stats.js"></script>
 <script src="game.js"></script>
 <script>
 (function(){
@@ -534,21 +535,19 @@
   let game=null;
   function G(m,...a){if(!game||typeof game[m]!=='function')return; try{return game[m](...a);}catch(e){try{console.error('game:',e);}catch(_){}}}
   // История привязана к постоянному id вопроса: правка формулировки не должна стирать прогресс ученика.
-  const qLookup={}, idByText={};
+  // Подсчёты по данным ученика (освоение, повторение, эхо, учебные цели) — в stats.js: те же функции
+  // использует страница взрослого, и цифры у них одни. Здесь — тонкие обёртки с текущим учеником и временем
   // Тренажёр по теме — отдельный от глав раздел (TOPICS в файле данных): занятие по шагам в новом формате.
   // SEC — все разделы для поиска по ключу; перебор глав (меню глав, смешанный тест) по-прежнему идёт по QUIZ
   const TOPICS_=(typeof TOPICS!=='undefined')?TOPICS:{}, FIG=(typeof figures!=='undefined')?figures:{};
-  const SEC=Object.assign({},QUIZ,TOPICS_);
+  const STATS=BioStats.make({QUIZ, TOPICS:TOPICS_});
+  const SEC=STATS.SEC, qLookup=STATS.qLookup, idByText=STATS.idByText;
   // чтение, рисунок со сверкой и задание с самопроверкой — шаги занятия, а не вопросы: в процент не идут
   const NO_SCORE=new Set(['read','draw','part2']);
-  const isTask=raw=>NO_SCORE.has(raw.type);
+  const isTask=STATS.isTask;
   // в освоение идут вопросы после чтения; вопросы до чтения (pre) — разминка
-  const counted=raw=>!raw.pre&&!isTask(raw);
+  const counted=STATS.counted;
   const secTitle=k=>SEC[k]?SEC[k].title:k;
-  Object.keys(SEC).forEach(ck=>SEC[ck].questions.forEach(raw=>{qLookup[raw.id]={ch:ck, raw}; idByText[raw.q]=raw.id;}));
-  // вопросы-близнецы занятия: та же учебная цель в новой ситуации. В самом занятии их нет — они приходят в эхе
-  // и в повторе после ошибки; в «освоено N из M» не входят
-  Object.keys(TOPICS_).forEach(ck=>(TOPICS_[ck].twins||[]).forEach(raw=>{qLookup[raw.id]={ch:ck, raw, twin:true}; idByText[raw.q]=raw.id;}));
   function udKey(n){return 'bio_user_'+n;}
   // localStorage может быть недоступен (приватный режим, встроенный браузер) — тогда работаем в памяти
   function srsKey(n){return 'bio_srs_'+n;}
@@ -590,23 +589,16 @@
     }
   }
   // последний ответ по каждому вопросу; повтор в той же сессии не в счёт — он идёт сразу после разбора
-  function latestByQ(){const m={};user.history.forEach(h=>{if(h.id&&!h.retry&&h.mode!=='pre'&&(!m[h.id]||h.t>=m[h.id].t))m[h.id]=h;});return m;}
+  const latestByQ=()=>STATS.latestByQ(user);
 
   // ---- Интервальное повторение ----
   // Ошибка ставит вопрос в очередь на завтра; каждый верный ответ в срок отодвигает следующее повторение
   // (3, 7, 21 день), после четвёртого вопрос считается усвоенным. Верный ответ раньше срока или при повторе
   // в той же сессии не продвигает вопрос: он ещё в рабочей памяти и об усвоении не говорит.
-  const DAY=86400000, SRS_DAYS=[1,3,7,21], SRS_DONE=SRS_DAYS.length;
-  // срок — календарный день, а не час ошибки: ошибка вечером доступна для повторения уже утром.
-  // Но не раньше чем через ночь (MIN_GAP), иначе ошибка в 23:50 «повторялась бы завтра» через 20 минут.
-  const MIN_GAP=8*3600000;
-  function dayStart(t){const d=new Date(t);d.setHours(0,0,0,0);return d.getTime();}
-  // не dayStart+DAY: в день перевода часов сутки длятся 23 или 25 часов
-  function nextDayStart(t){const d=new Date(t);d.setHours(24,0,0,0);return d.getTime();}
+  const {DAY, SRS_DAYS, SRS_DONE, dayStart, nextDayStart, dueAt}=BioStats;
   function dueIn(days){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+days);return Math.max(d.getTime(),Date.now()+days*DAY/2);}
-  // записи до этой версии (без set) — прежнее правило: доступны с момента due
-  function dueAt(e){return e.set==null?e.due:Math.max(dayStart(e.due),e.set+MIN_GAP);}
-  function isDue(e){return !!e&&e.due!=null&&Date.now()>=dueAt(e);}
+  // срок — календарный день, но не раньше чем через ночь после ответа (dueAt в stats.js)
+  const isDue=e=>BioStats.isDue(e);
   function srsUpdate(id,correct,retry,conf){
     if(!user||!qLookup[id])return;
     const e=user.srs[id], now=Date.now();
@@ -616,16 +608,11 @@
     if(!e||e.box>=SRS_DONE||!isDue(e))return;
     e.box++; e.due=e.box>=SRS_DONE?null:dueIn(SRS_DAYS[e.box]); e.set=now;
   }
-  function srsPending(){return Object.keys(user.srs).filter(id=>qLookup[id]&&user.srs[id].box<SRS_DONE);}
-  function srsDue(){return srsPending().filter(id=>isDue(user.srs[id]));}
-  function srsNextDate(){const ds=srsPending().filter(id=>!isDue(user.srs[id])).map(id=>dueAt(user.srs[id])).filter(Number.isFinite);return ds.length?Math.min(...ds):null;}
-  function fmtDay(t){const d=Math.round((dayStart(t)-dayStart(Date.now()))/DAY);return d<=0?'сегодня':d===1?'завтра':new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'long'});}
-  // для ближайшего срока: «сегодня» без часа звучало бы как «уже можно»
-  function fmtWhen(t){return dayStart(t)<=dayStart(Date.now())?'сегодня в '+new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):fmtDay(t);}
-  // «ошибки для проработки» — всё, что ещё в очереди повторения, а не только последний неверный ответ
-  // вопрос освоен, если последний ответ верен, не угадан и вопрос не ждёт первого повторения после ошибки
-  function masteredBy(h){const e=user.srs[h.id];return h.correct&&h.conf!=='guess'&&!(e&&e.box===0);}
-  function currentMistakes(){return srsPending().map(id=>({id,ch:qLookup[id].ch}));}
+  const srsPending=()=>STATS.srsPending(user), srsDue=()=>STATS.srsDue(user), srsNextDate=()=>STATS.srsNextDate(user);
+  const fmtDay=t=>BioStats.fmtDay(t), fmtWhen=t=>BioStats.fmtWhen(t);
+  // «ошибки для проработки» — всё, что ещё в очереди повторения, а не только последний неверный ответ.
+  // Вопрос освоен, если последний ответ верен, не угадан и вопрос не ждёт первого повторения после ошибки
+  const masteredBy=h=>STATS.masteredBy(user,h), currentMistakes=()=>STATS.currentMistakes(user);
   // что выбрано и сколько думали: номер варианта и обоснования в исходном порядке банка (варианты на экране
   // перемешаны) и секунды от показа вопроса до ответа. По ним видно, какое заблуждение сработало
   function answerFacts(it){
@@ -991,10 +978,8 @@
     const latest=user?latestByQ():{};
     const card=(key,sec,isTopic)=>{
       // в освоение идут только вопросы: шаги занятия и вопросы до чтения не считаются
-      const qs=sec.questions.filter(counted), n=qs.length;
-      const nTasks=sec.questions.filter(r=>r.type==='draw'||r.type==='part2').length;
-      let attempted=0, mastered=0;
-      qs.forEach(raw=>{const h=latest[raw.id]; if(h){attempted++; if(masteredBy(h))mastered++;}});
+      const pr=user?STATS.sectionProgress(user,key,latest):STATS.sectionProgress({history:[],srs:{},best:{}},key,{});
+      const n=pr.total, nTasks=pr.tasks, attempted=pr.attempted, mastered=pr.mastered;
       const el=document.createElement('div');
       el.className='chapter';
       const open=()=>isTopic?startTopic(key):startQuiz(key);
@@ -1166,100 +1151,20 @@
   // Эхо — до пяти вопросов занятия, на которые ответ был верным и не угаданным. Вопросы идут как в занятии:
   // свой ответ словами — там, где он был и в занятии; пояснения — в итогах. Ошибка в эхе уходит в повторение.
   // Всё считается по истории ответов, отдельно ничего не хранится.
-  const ECHO_N=5, ECHO_LATER='bio_echo_later_', ECHO_TYPES=new Set(['single','twotier']), ECHO_FRESH=3*DAY;
+  const ECHO_LATER='bio_echo_later_';
   // начало занятия — первый ответ в нём: вопросы до чтения и чтение в историю не пишутся
-  function lessonStart(key){const h=user?user.history.find(h=>h.ch===key&&!h.mode&&!h.retry):null; return h?h.t:null;}
-  function echoInfo(key){
-    const t=TOPICS_[key]; if(!user||!t)return null;
-    const hist=user.history.filter(h=>h.ch===key);
-    const L=(hist.find(h=>!h.mode&&!h.retry)||{}).t; if(!L)return null;
-    const done={}; hist.forEach(h=>{if(h.mode==='echo'&&(h.echo==='d7'||h.echo==='d21'))done[h.echo]=Math.max(done[h.echo]||0,h.t);});
-    const now=Date.now(), today=dayStart(now), age=Math.round((today-dayStart(L))/DAY);
-    const d21at=Math.max(dayStart(L)+21*DAY,done.d7?dayStart(done.d7)+7*DAY:0);
-    let which=null;
-    if(!done.d21&&today>=d21at) which='d21';
-    else if(!done.d7&&!done.d21&&age>=7) which='d7';
-    // кандидаты — вопросы с одним ответом или с обоснованием, на которые первый ответ был верным и не угаданным
-    // и которых сейчас нет в очереди повторения: у тех свой путь к долгой памяти
-    const first={}, seen={}; hist.forEach(h=>{if(!h.mode&&!h.retry&&!(h.id in first))first[h.id]=h; seen[h.id]=Math.max(seen[h.id]||0,h.t);});
-    const held=t.questions.filter(r=>counted(r)&&ECHO_TYPES.has(r.type||'single')).filter(r=>{const h=first[r.id], e=user.srs[r.id];
-      return h&&h.correct&&h.conf!=='guess'&&!(e&&e.box<SRS_DONE);});
-    // вопрос, который встречался в любом режиме за последние три дня, в эхо не идёт: иначе оно проверяло бы
-    // узнавание со вчера, а не память. Если такие все — эхо ждёт, пока пауза наберётся
-    const cand=held.filter(r=>now-seen[r.id]>=ECHO_FRESH);
-    // состав. Сначала близнецы — та же цель в новой ситуации: так эхо проверяет знание, а не память о вопросе.
-    // Берутся цели, по которым в занятии был верный ответ, по одному близнецу на цель, сначала невиданные.
-    // Затем — вопросы занятия: со своим ответом и разборы заблуждений. Своих ответов не больше трёх,
-    // вопрос по картинке — не больше одного
-    const out=[]; let figs=0, recs=0;
-    const can=(r,strict)=>!out.includes(r)&&!(r.fig&&figs)&&!(strict&&r.recall&&recs>=3);
-    const add=r=>{if(r.fig)figs++; if(r.recall)recs++; out.push(r);};
-    const goalsHeld=new Set(held.map(r=>r.goal).filter(Boolean)), usedEcho=new Set(hist.filter(h=>h.mode==='echo').map(h=>h.id));
-    const byGoal={};
-    shuffle((t.twins||[]).filter(r=>goalsHeld.has(r.goal)&&ECHO_TYPES.has(r.type||'single')&&!usedEcho.has(r.id)&&!(seen[r.id]&&now-seen[r.id]<ECHO_FRESH)))
-      .sort((x,y)=>(seen[x.id]?1:0)-(seen[y.id]?1:0)).forEach(r=>{(byGoal[r.goal]=byGoal[r.goal]||[]).push(r);});
-    for(let more=true;more&&out.length<ECHO_N;){more=false;
-      shuffle(Object.keys(byGoal)).forEach(g=>{if(out.length>=ECHO_N)return; const r=byGoal[g].find(x=>can(x,true)); if(r){add(r); byGoal[g]=byGoal[g].filter(x=>x!==r); more=true;}});}
-    const pri=r=>r.recall?0:r.misconception?1:2;
-    const fill=(pool,n,strict)=>{shuffle(pool).sort((x,y)=>pri(x)-pri(y)).forEach(r=>{if(n<=0||!can(r,strict))return; add(r); n--;});};
-    if(which==='d21'){
-      // через три недели: до трёх вопросов занятия, выдержавших неделю, остальные места — тем, кого не спрашивали
-      const e7=hist.filter(h=>h.mode==='echo'&&h.echo==='d7'&&!h.retry), asked7=new Set(e7.map(h=>h.id));
-      const ok7=new Set(e7.filter(h=>h.correct&&h.conf!=='guess').map(h=>h.id));
-      fill(cand.filter(r=>ok7.has(r.id)),Math.min(3,ECHO_N-out.length),true);
-      fill(cand.filter(r=>!asked7.has(r.id)),ECHO_N-out.length,true);
-    }
-    fill(cand,ECHO_N-out.length,true);
-    fill(cand,ECHO_N-out.length,false);
-    // порядок: вопросы со своим ответом чередуются с остальными
-    const R=out.filter(r=>r.recall), N=out.filter(r=>!r.recall), chosen=[];
-    while(R.length||N.length){if(R.length)chosen.push(R.shift()); if(N.length)chosen.push(N.shift());}
-    const ids=chosen.map(r=>r.id);
-    const nextAt=which?null:!done.d7&&!done.d21?dayStart(L)+7*DAY:!done.d21?d21at:null;
-    // срок подошёл, но все вопросы недавно встречались: когда пауза наберётся хотя бы у одного
-    const soon=which&&!ids.length&&held.length?Math.min(...held.map(r=>seen[r.id]+ECHO_FRESH)):null;
-    // результат эха — что удержалось после паузы: верно и не угадано через неделю и через три, а не сразу после разбора
-    const score={}; ['d7','d21'].forEach(w=>{const a=hist.filter(h=>h.mode==='echo'&&h.echo===w&&!h.retry);
-      if(a.length)score[w]={ok:a.filter(h=>h.correct&&h.conf!=='guess').length,n:a.length};});
-    return {key, L, done, which:ids.length?which:null, ids, nextAt, soon, score};
-  }
+  function lessonStart(key){return user?STATS.lessonStart(user,key):null;}
+  // состав эха и его сроки — в stats.js (echoInfo): близнецы целей, затем вопросы занятия
+  function echoInfo(key){return user?STATS.echoInfo(user,key,Date.now(),shuffle):null;}
   // строка об эхе на карточке темы: когда оно будет и что удержалось через неделю и через три недели
-  function echoLine(key){
-    const ei=user?echoInfo(key):null; if(!ei)return '';
-    const p=[], s=ei.score;
-    if(s.d7)p.push('через неделю удержалось '+s.d7.ok+' из '+s.d7.n);
-    if(s.d21)p.push('через три недели — '+s.d21.ok+' из '+s.d21.n);
-    if(ei.which)p.push(echoSnoozed()?'отложено до завтра':'можно пройти сейчас');
-    else if(ei.soon)p.push('будет '+fmtDay(ei.soon)+' — вопросы занятия недавно встречались');
-    else if(ei.nextAt)p.push((p.length?'следующее — ':'')+fmtDay(ei.nextAt));
-    return p.length?'Эхо: '+p.join(' · '):'';
-  }
+  function echoLine(key){return user?STATS.echoLine(user,key,Date.now(),echoSnoozed()):'';}
   // ---- Учебные цели занятия: до → после → через паузу на новой задаче ----
   // Состояния цели: «было известно до занятия» — верно до чтения и сразу после; «закрепляется» — верно после
   // занятия, паузы ещё не было; «устойчиво» — через неделю и позже верно и без «Угадываю» решён близнец цели
   // (новая ситуация), и ошибок цели в очереди нет; «есть ошибка в повторении». Всё считается по истории
-  const GOAL_STATE={none:'ещё не было',knew:'было известно до занятия',fixing:'закрепляется',work:'есть ошибка в повторении',stable:'устойчиво'};
-  function goalStates(key){
-    const t=TOPICS_[key]; if(!user||!t||!Array.isArray(t.goals))return null;
-    const L=lessonStart(key), hist=user.history.filter(h=>h.ch===key);
-    const goalOf=id=>{const m=qLookup[id]; return m&&m.raw.goal;}, isTwin=id=>!!(qLookup[id]||{}).twin;
-    const rate=a=>a.length?{ok:a.filter(h=>h.correct&&h.conf!=='guess').length,n:a.length}:null;
-    return t.goals.map(g=>{
-      const H=hist.filter(h=>goalOf(h.id)===g.id), pre=H.filter(h=>h.mode==='pre');
-      const first={}; H.forEach(h=>{if(!h.mode&&!h.retry&&!isTwin(h.id)&&!(h.id in first))first[h.id]=h;});
-      const after=Object.values(first), main=H.filter(h=>!h.retry&&h.mode!=='pre'&&h.mode!=='practice');
-      const echo=w=>H.filter(h=>h.mode==='echo'&&h.echo===w&&!h.retry);
-      const ids=[...new Set(main.map(h=>h.id))], inQueue=ids.some(id=>{const e=user.srs[id]; return !!e&&e.box===0;});
-      const twinLate=main.filter(h=>isTwin(h.id)&&L&&h.t-L>=6*DAY), last=main[main.length-1];
-      const state=!main.length?'none':inQueue?'work':twinLate.some(h=>h.correct&&h.conf!=='guess')&&last.correct?'stable'
-        :pre.length&&pre.every(h=>h.correct)&&after.length&&after.every(h=>h.correct&&h.conf!=='guess')?'knew':'fixing';
-      return {goal:g, state, pre:rate(pre), after:rate(after), d7:rate(echo('d7')), d21:rate(echo('d21')), twins:rate(twinLate)};
-    });
-  }
-  function goalLine(key){
-    const gs=goalStates(key); if(!gs||!gs.some(g=>g.state!=='none'))return '';
-    return 'Цели: устойчиво '+gs.filter(g=>g.state==='stable').length+' из '+gs.length;
-  }
+  const GOAL_STATE=BioStats.GOAL_STATE;
+  function goalStates(key){return user?STATS.goalStates(user,key):null;}
+  function goalLine(key){return user?STATS.goalLine(user,key):'';}
   function echoSnoozed(){try{const v=+localStorage.getItem(ECHO_LATER+user.name); return !!v&&Date.now()<nextDayStart(v);}catch(e){return false;}}
   function startEcho(key){
     const info=echoInfo(key); if(!info||!info.which){renderMenu();return;}
@@ -1274,12 +1179,7 @@
   // Занятие дорабатывается, а проходить его заново ради нескольких новых вопросов значило бы отвечать
   // на знакомые по узнаванию. Новые вопросы идут короткой сессией в порядке занятия; ответы считаются
   // как обычные первые ответы: в освоение, при ошибке — в повторение, позже — в эхо.
-  function newInfo(key){
-    const t=TOPICS_[key]; if(!user||!t||user.best[key]==null)return null;
-    const seen=new Set(user.history.filter(h=>h.ch===key&&!h.retry).map(h=>h.id));
-    const ids=t.questions.filter(r=>counted(r)&&!seen.has(r.id)).map(r=>r.id);
-    return ids.length?{key,ids}:null;
-  }
+  function newInfo(key){return user?STATS.newInfo(user,key):null;}
   function startNew(key){
     const info=newInfo(key); if(!info){renderMenu();return;}
     const title='🆕 Новое в занятии: '+TOPICS_[key].title;
@@ -2162,8 +2062,7 @@
     const total=user.history.length;
     // точность — по первым попыткам: повтор сразу после разбора её бы завышал;
     // сессии «Повторения» (только трудные вопросы) не в счёт — иначе повторение снижало бы цифру
-    const firstRec=user.history.filter(h=>!h.retry&&h.mode!=='review'&&h.mode!=='pre');
-    const acc=firstRec.length?Math.round(firstRec.filter(h=>h.correct).length/firstRec.length*100):0;
+    const acc=STATS.accuracy(user).pct;
     const mistakes=currentMistakes(), due=srsDue(), next=srsNextDate();
     $('dashSub').textContent='Пользователь: '+user.name+' · всего ответов: '+total;
     const accCol=acc>=70?'var(--green)':'var(--amber)';
@@ -2231,20 +2130,15 @@
     const r=x=>x?x.ok+' из '+x.n:'—';
     Object.keys(TOPICS_).forEach(key=>{
       const t=TOPICS_[key], gs=goalStates(key); if(!gs||!gs.some(g=>g.state!=='none'))return;
-      const hist=user.history.filter(x=>x.ch===key), isTwin=id=>!!(qLookup[id]||{}).twin;
-      const ans=hist.filter(x=>!x.retry&&x.mode!=='pre'&&x.mode!=='practice');
-      const cal=[['sure','Знаю'],['unsure','Сомневаюсь'],['guess','Угадываю']].map(([k,l])=>{const a=ans.filter(x=>x.conf===k); return a.length?l+' — верно '+a.filter(x=>x.correct).length+' из '+a.length:'';}).filter(Boolean);
-      const wrongMyth=ans.filter(x=>{const raw=(qLookup[x.id]||{}).raw; return raw&&!x.correct&&((x.pick!=null&&(raw.whyWrong||{})[x.pick])||(x.pr!=null&&(raw.whyWrongReason||{})[x.pr]));});
-      const fixedLater=wrongMyth.filter(w=>ans.some(x=>x.id===w.id&&x.t>w.t&&x.correct)).length;
-      const L=lessonStart(key), day=hist.filter(x=>(x.mode==='pre'||(!x.mode&&!isTwin(x.id)))&&L&&Math.abs(x.t-L)<6*3600000);
-      const mins=day.length>1?Math.round((Math.max(...day.map(x=>x.t))-Math.min(...day.map(x=>x.t)))/60000):null;
+      const F=STATS.lessonFacts(user,key), mins=F.minutes;
+      const cal=F.calibration.map(c=>c.label+' — верно '+c.ok+' из '+c.n);
       h+='<details class="goals"><summary>Для взрослого: цели занятия «'+esc(t.title)+'» — устойчиво '+gs.filter(g=>g.state==='stable').length+' из '+gs.length+'</summary>'+
         '<p class="sub">«До» — вопросы до чтения, «после» — первые ответы в занятии, «неделя» и «три недели» — эхо. Устойчиво — через неделю и позже верно решена задача в новой ситуации. Ученик один, числа малые: они показывают направление.</p>'+
         // по цели — карточкой, а не таблицей: на экране телефона шесть колонок не помещаются
         '<ul class="glist">'+gs.map(g=>'<li><b>'+esc(GOAL_STATE[g.state])+'.</b> '+txt(g.goal.text)+
           '<span class="gnums">До: '+r(g.pre)+' · после: '+r(g.after)+' · через неделю: '+r(g.d7)+' · через три недели: '+r(g.d21)+'</span></li>').join('')+'</ul>'+
         (cal.length?'<p class="sub">Уверенность и результат: '+esc(cal.join(' · '))+'.</p>':'')+
-        (wrongMyth.length?'<p class="sub">Выбраны варианты с известным заблуждением: '+wrongMyth.length+', позже ответ на тот же вопрос верный: '+fixedLater+'.</p>':'')+
+        (F.myths?'<p class="sub">Выбраны варианты с известным заблуждением: '+F.myths+', позже ответ на тот же вопрос верный: '+F.mythsFixed+'.</p>':'')+
         (mins!=null?'<p class="sub">Время занятия: '+(mins<1?'меньше минуты':'около '+mins+' мин')+'.</p>':'')+'</details>';
     });
     box.innerHTML=h;
@@ -2285,15 +2179,7 @@
       navigator.clipboard.writeText(text).then(done, fallback);
     } else fallback();
   }
-  function chapterStats(){
-    const latest=latestByQ();
-    return Object.keys(QUIZ).map(ck=>{
-      const qs=QUIZ[ck].questions; let a=0,m=0;
-      qs.forEach(r=>{const h=latest[r.id]; if(h){a++; if(masteredBy(h))m++;}});
-      return {chapter:ck, title:QUIZ[ck].title, attempted:a, mastered:m, total:qs.length, mastery:a?Math.round(m/a*100):null};
-    });
-  }
-  // очередь повторения: ошибки, угаданные ответы и то, что ещё закрепляется по интервалам
+  const chapterStats=()=>STATS.chapterStats(user);
   function gatherMistakes(){
     const last=latestByQ();
     return currentMistakes().map(m=>{
