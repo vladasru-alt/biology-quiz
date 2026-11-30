@@ -662,8 +662,7 @@ window.BioGame = function (T) {
       const L = k && st.lessons[k], started = k && lessonT(k);
       if (started && L) h += '<div class="gtop"><span class="gname">' + esc(term('lesson')) + '</span>' + barsHTML(L, '') + '<span class="gmeta">' + esc(notes(lessonNotes(L))) + '</span></div>' + heroHTML(hero('hub_lessonday'));
       else h += heroHTML(hero(started ? 'hub_lessonday' : 'hub_nolesson'));
-      h += '<div class="grow">' + (!started ? '<button type="button" class="ghost" data-g="topics">Тренажёр по теме →</button>' : '') +
-        '<button type="button" class="ghost" data-g="view">Свет и герои →</button></div>';
+      h += '<div class="grow"><button type="button" class="ghost" data-g="view">Свет и герои →</button></div>';
     }
     gh.innerHTML = h; gh.style.display = ''; wireGo(gh);
     gt.innerHTML = Object.keys(T.TOPICS).map(topicBlock).join(''); gt.style.display = gt.innerHTML ? '' : 'none'; wireGo(gt);
@@ -713,7 +712,7 @@ window.BioGame = function (T) {
       let line = !t ? 'ещё не начато' : !L ? 'занятие прошло, когда игра была выключена' : barsOn(L) === BARS.length ? lcFirst(term('lessonDone')) + (whole(k, L) ? ' целиком' : '') + ' · ' + nt : barsOn(L) + ' из ' + cnt(BARS.length, barF()) + ' · ' + nt;
       if (ei) {
         const e7 = ei.done.d7, e21 = ei.done.d21;
-        line += ei.which ? ' · эхо можно сыграть сейчас' : !e7 && !e21 && ei.nextAt ? ' · эхо — ' + T.fmtDay(ei.nextAt) : e7 && !e21 && ei.nextAt ? ' · эхо через неделю сыграно, второе — ' + T.fmtDay(ei.nextAt) : e21 ? ' · эхо сыграно' : '';
+        line += ei.which ? ' · проверку через паузу можно пройти сейчас' : !e7 && !e21 && ei.nextAt ? ' · проверка через неделю — ' + T.fmtDay(ei.nextAt) : e7 && !e21 && ei.nextAt ? ' · проверка через неделю пройдена, через три недели — ' + T.fmtDay(ei.nextAt) : e21 ? ' · обе проверки через паузу пройдены' : '';
       }
       h += '<div class="gcard"><div class="gic" aria-hidden="true">' + esc(tt.icon || '⚡') + '</div><div class="gcb"><p><b>' + esc(tt.title) + '</b> — ' + esc(line) + '</p>' +
         (L ? '<div class="gtop">' + barsHTML(L, '') + '</div>' : '') + (ml ? '<p class="gmeta">' + esc(ml) + '</p>' : '') + (L && !L.bars.sum ? '<div class="gexpwrap" data-exp="' + esc(k) + '"></div>' : '') + '</div></div>';
@@ -724,7 +723,7 @@ window.BioGame = function (T) {
     const u = T.user(), H = u.history, rows = [], yes = (b) => (b ? 'да' : 'нет'), of = (a, b) => a + ' из ' + b;
     ['d7', 'd21'].forEach((e) => {
       const a = H.filter((h) => h.mode === 'echo' && h.echo === e && !h.retry);
-      if (a.length) rows.push(['Эхо через ' + (e === 'd7' ? 'неделю' : 'три недели'), of(a.filter((h) => h.correct && h.conf !== 'guess').length, a.length) + ' — верно и не угадано']);
+      if (a.length) rows.push(['Проверка через ' + (e === 'd7' ? 'неделю' : 'три недели'), of(a.filter((h) => h.correct && h.conf !== 'guess').length, a.length) + ' — верно и не угадано']);
     });
     const R = st.log.filter((x) => x.k === 'r' && x.m === 'review' && !x.re);
     [[2, 'через 7 дней'], [3, 'через 21 день']].forEach(([bx, l]) => {

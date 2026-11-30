@@ -37,7 +37,7 @@ const twinGoals = e7.ids.filter(st.isTwin).map((id) => st.qLookup[id].raw.goal);
 ok(twinGoals.length === S.ECHO_N && new Set(twinGoals).size === twinGoals.length, 'эхо: близнецы, по одному на цель');
 ok(!twinGoals.includes('t1-g2'), 'эхо: нет близнеца цели, где ошибка в занятии (t1-006)');
 ok(e7.ids.filter((id) => st.qLookup[id].raw.recall).length <= 3, 'эхо: своих ответов не больше трёх');
-ok(st.echoLine(u, 't1', at(7, 9), false) === 'Эхо: можно пройти сейчас' && st.echoLine(u, 't1', at(7, 9), true) === 'Эхо: отложено до завтра', 'строка эха');
+ok(st.echoLine(u, 't1', at(7, 9), false) === 'Проверка через паузу: можно пройти сейчас' && st.echoLine(u, 't1', at(7, 9), true) === 'Проверка через паузу: отложено до завтра', 'строка эха');
 
 // ученик прошёл эхо через неделю — близнецы верно
 const u2 = { history: hist.concat(e7.ids.map((id, i) => ({ t: at(7, 10) + i * 1000, id, ch: 't1', correct: true, conf: 'sure', mode: 'echo', echo: 'd7' }))), srs: u.srs, best: u.best };

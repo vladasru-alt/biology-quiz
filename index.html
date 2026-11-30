@@ -20,7 +20,7 @@
     color:var(--ink); min-height:100vh; line-height:1.55;
   }
   .wrap{max-width:860px;margin:0 auto;padding:24px 18px 80px}
-  header.top{text-align:center;padding:18px 0 8px}
+  header.top{text-align:center;padding:14px 0 4px}
   header.top .kicker{color:var(--accent);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
   header.top h1{font-size:26px;margin:6px 0 4px;font-weight:700}
   header.top p{color:var(--muted);margin:0;font-size:14px}
@@ -228,11 +228,11 @@
   @media(pointer:coarse){.orderitem .ctrl button{width:44px;height:36px;font-size:13px}.matchrow select{font-size:16px}}
 
   /* Стартовая страница: три режима */
-  .modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:22px}
-  .mode{font:inherit;text-align:left;color:var(--ink);background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:150px;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+  .modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:10px}
+  .mode{font:inherit;text-align:left;color:var(--ink);background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:0;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
   @media(hover:hover){.mode:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:var(--shadow)}}
   .mode:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .mode .mi{font-size:30px;line-height:1}
+  .mode .mi{font-size:24px;line-height:1}
   .mode b{font-size:17px}
   .mode .md{color:var(--muted);font-size:13.5px;line-height:1.45}
   .mode.new{border-color:rgba(47,191,113,.45)}
@@ -291,10 +291,28 @@
 
   /* Эхо занятия: отложенная проверка через 7 и 21 день */
   #readText{min-height:64px}
-  .echo{margin:22px 0 6px;padding:14px 16px;border:1px solid rgba(56,189,248,.35);border-radius:14px;background:rgba(56,189,248,.06)}
-  .echo p{margin:0 0 10px;font-size:14px;line-height:1.5}
-  .echo .echorow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  .echo .cta{width:auto;flex:1 1 220px;margin:0}
+  /* Стартовая страница: план на сегодня — пункты по порядку пользы, главная кнопка одна (первый пункт) */
+  .today{margin:16px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--bg2)}
+  .today h2{font-size:18px;margin:0}
+  .today .tsub{color:var(--muted);font-size:13.5px;margin:4px 0 0;line-height:1.45}
+  .tlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .tlist:empty{display:none}
+  .trow{font:inherit;width:100%;text-align:left;display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
+  @media(hover:hover){.trow:hover{border-color:var(--accent)}}
+  .trow:focus-visible,.tlater:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .trow.main{background:linear-gradient(90deg,var(--accent-d),var(--accent));color:#07202b;border-color:transparent;box-shadow:var(--shadow)}
+  .trow .trt{font-weight:700;font-size:15.5px;line-height:1.35}
+  .trow .trs{font-size:13.5px;line-height:1.45;color:var(--muted)}
+  .trow .trm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);margin-top:2px}
+  .trow.main .trs,.trow.main .trm{color:#0b2f40}
+  .tg{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:20px}
+  .tg.zach{color:var(--green);background:rgba(47,191,113,.14)}
+  .tg.train{color:var(--muted);background:rgba(147,164,181,.14)}
+  .trow.main .tg{color:#063a52;background:rgba(255,255,255,.5)}
+  .tpair{display:flex;gap:8px;align-items:stretch}
+  .tpair .trow{flex:1 1 auto;width:auto}
+  .tlater{font:inherit;font-size:13px;font-weight:600;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:0 12px;cursor:pointer;min-height:44px}
+  .hh{font-size:16px;margin:22px 0 0}
 
   /* Игровой слой (game.js): свет и герои. Тёплый янтарный, без красного; внутри вопроса героев нет */
   .ghub,.gtopic,.gstrip,.gres{border:1px solid rgba(240,180,41,.35);border-radius:14px;background:linear-gradient(90deg,rgba(240,180,41,.08),rgba(240,180,41,.02))}
@@ -350,9 +368,8 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="kicker">Тесты по биологии</div>
-    <h1>Д. Тейлор · Н. Грин · У. Стаут — «Биология», том 1</h1>
-    <p>Тренируйтесь вспоминать и объяснять: блиц-тест, полный тест по 10 главам и тренажёр по теме</p>
+    <h1>Биология</h1>
+    <p>Тренажёр: вопросы на понимание и повторение через паузу</p>
     <div class="userbar" id="userbar" style="display:none">
       <span class="who">👤 <b id="userName"></b></span>
       <button id="dashBtn">📊 Личный кабинет</button>
@@ -373,39 +390,44 @@
   <!-- Chapter selection -->
   <section id="menu">
     <div class="support" id="menuNote"></div>
-    <button class="cta" id="resumeBtn" style="display:none"></button>
-    <button class="cta" id="resumeSideBtn" style="display:none"></button>
-    <button class="cta" id="reviewTodayBtn" style="display:none"></button>
-    <button class="cta secondary" id="fixMenuBtn" style="display:none"></button>
-    <!-- эхо занятия: через 7 и 21 день — вопросы, на которые в занятии ответ был верным -->
-    <div class="echo" id="echoOffer" style="display:none">
-      <p id="echoText"></p>
-      <div class="echorow"><button type="button" class="cta" id="echoGo"></button><button type="button" class="ghost" id="echoLater">Позже</button></div>
-    </div>
-    <!-- новое в занятии: вопросы, которые добавились после того, как занятие пройдено -->
-    <div class="echo" id="newOffer" style="display:none">
-      <p id="newText"></p>
-      <div class="echorow"><button type="button" class="cta" id="newGo"></button></div>
-    </div>
-    <!-- стартовая страница: три режима -->
+    <!-- стартовая страница: сверху план на сегодня, ниже — режимы на выбор, внизу — игра -->
     <div id="hubView">
-      <div class="ghub" id="gHub" style="display:none"></div>
+      <!-- план на сегодня: что пора сделать, по порядку пользы. Главная кнопка — только у первого пункта,
+           у каждого пункта сказано, сколько это займёт и идёт ли в зачёт -->
+      <section class="today" aria-labelledby="todayH">
+        <h2 id="todayH">На сегодня</h2>
+        <p class="tsub" id="todaySub"></p>
+        <div class="tlist">
+          <button type="button" class="trow" id="resumeBtn" style="display:none"></button>
+          <button type="button" class="trow" id="resumeSideBtn" style="display:none"></button>
+          <button type="button" class="trow" id="reviewTodayBtn" style="display:none"></button>
+          <!-- проверка через неделю и через три недели (в коде — эхо занятия): вопросы, на которые в занятии ответ был верным -->
+          <div class="tpair" id="echoOffer" style="display:none"><button type="button" class="trow" id="echoGo"></button><button type="button" class="tlater" id="echoLater">Позже</button></div>
+          <!-- новые вопросы в пройденном занятии: появились после того, как занятие пройдено -->
+          <div id="newOffer" style="display:none"><button type="button" class="trow" id="newGo"></button></div>
+          <button type="button" class="trow" id="fixMenuBtn" style="display:none"></button>
+          <!-- когда делать нечего: что взять новое -->
+          <button type="button" class="trow" id="suggestBtn" style="display:none"></button>
+        </div>
+      </section>
+      <h2 class="hh">Выбрать самому</h2>
       <div class="modes">
-        <button type="button" class="mode" id="modeBlitz"><span class="mi">⏱</span><b>Блиц-тест</b><span class="md">10 случайных вопросов из всех глав — около 5 минут</span></button>
-        <button type="button" class="mode" id="modeFull"><span class="mi">📚</span><b>Полный тест по главам</b><span class="md">10 глав учебника: все вопросы главы подряд, ошибки возвращаются</span></button>
-        <button type="button" class="mode new" id="modeTopic"><span class="mi">🧪</span><b>Тренажёр по теме</b><span class="tagnew">Новый формат</span><span class="md">Сначала вспомнить, потом выбрать. Схемы, рисунок по памяти, опыт с объяснением</span></button>
+        <button type="button" class="mode" id="modeTopic"><span class="mi">🧪</span><b>Тема по шагам</b><span class="md">Прочитать короткий текст, вспомнить, разобрать схемы, нарисовать по памяти. Около получаса</span></button>
+        <button type="button" class="mode" id="modeFull"><span class="mi">📚</span><b>Вопросы по главам</b><span class="md">10 глав: глава целиком, ошибки возвращаются через несколько вопросов и на следующий день</span></button>
+        <button type="button" class="mode" id="modeBlitz"><span class="mi">⏱</span><b>Разминка</b><span class="md">10 вопросов вперемешку из всех глав. Около 5 минут</span></button>
       </div>
+      <div class="ghub" id="gHub" style="display:none"></div>
       <button type="button" class="glink" id="gameBtn" style="display:none">✨ Свет и герои</button>
     </div>
     <div id="chaptersView" style="display:none">
-      <button type="button" class="backlink" id="chaptersBack">← Все режимы</button>
-      <h2 class="vh">Полный тест по главам</h2>
+      <button type="button" class="backlink" id="chaptersBack">← На главную</button>
+      <h2 class="vh">Вопросы по главам</h2>
       <p class="vsub">Глава проходится целиком. Ошибки возвращаются через несколько вопросов и на следующий день.</p>
       <div class="grid" id="grid"></div>
     </div>
     <div id="topicsView" style="display:none">
-      <button type="button" class="backlink" id="topicsBack">← Все режимы</button>
-      <h2 class="vh">Тренажёр по теме</h2>
+      <button type="button" class="backlink" id="topicsBack">← На главную</button>
+      <h2 class="vh">Темы по шагам</h2>
       <p class="vsub">Занятие по шагам: вопросы до чтения, короткий текст, вопросы со схемами (в некоторых — шаг «Сначала вспомните»), опыт с объяснением и рисунок по памяти. В зачёт идут вопросы после чтения.</p>
       <div id="gTopic" style="display:none"></div>
       <div class="grid" id="topicGrid"></div>
@@ -481,7 +503,7 @@
     <h2>📊 Личный кабинет</h2>
     <div class="sub" id="dashSub"></div>
     <div class="stat-cards" id="statCards"></div>
-    <button class="cta" id="reviewBtn" style="margin-top:14px">🔁 Повторение на сегодня</button>
+    <button class="cta" id="reviewBtn" style="margin-top:14px">🔁 Повторить трудные вопросы</button>
     <p class="sub" id="reviewNote" style="margin:8px 0 0"></p>
     <h3>Успеваемость по главам</h3>
     <div id="chapterProgress"></div>
@@ -929,44 +951,77 @@
   function renderMenu(){
     scheduleRefresh();
     grid.innerHTML='';
+    // План на сегодня: пункты по порядку пользы — продолжить начатое, повторить трудные вопросы, проверка
+    // через неделю, новые вопросы занятия, ещё раз разобрать ошибки. У каждого — что это, сколько займёт
+    // и идёт ли в зачёт: раньше пять кнопок с названиями «Повторение», «Работа над ошибками», «Эхо» стояли
+    // рядом без порядка и объяснений, и было непонятно, куда заходить
     const tb=$('reviewTodayBtn'), due=user?srsDue().length:0;
     const sideNow=user?loadSavedSession('side'):null;
     tb.style.display=due&&!(sideNow&&sideNow.key==='__review')?'':'none';
-    tb.textContent='🔁 Повторение на сегодня — '+Math.min(due,REVIEW_MAX)+' вопр.';
+    const nRev=Math.min(due,REVIEW_MAX);
+    if(due) planRow(tb,{t:'Повторить трудные вопросы',
+      s:(due>REVIEW_MAX?nRev+' из '+due:nRev)+' '+pl(nRev,'вопрос','вопроса','вопросов')+' с прежними ошибками и угаданными ответами — пора проверить, запомнилось ли',
+      zach:true, min:mins(nRev,1)});
     [['resumeBtn','main'],['resumeSideBtn','side']].forEach(([id,slot])=>{
       const rb=$(id), saved=user?loadSavedSession(slot):null;
       rb.style.display=saved?'':'none';
       if(saved){
         const done=saved.answers.filter(a=>a!=null).length;
-        rb.textContent='▶ Продолжить: '+saved.title+' — отвечено '+done+' из '+saved.total;
+        planRow(rb,{t:'Продолжить: '+saved.title,s:'Отвечено '+done+' из '+saved.total+' — продолжим с того же места'});
       }
     });
     // список ошибок и угаданных за сегодня доступен и после ухода с экрана итогов — до конца дня;
-    // пока работа над ошибками сохранена как прохождение, её продолжают через «Продолжить», а не заново
+    // пока разбор ошибок сохранён как прохождение, его продолжают через «Продолжить», а не заново
     const sideSaved=user?loadSavedSession('side'):null;
     const fx=user&&!(sideSaved&&sideSaved.key==='__fix')?loadFix():null, fm=$('fixMenuBtn');
     fm.style.display=fx?'':'none';
-    if(fx) fm.textContent='🎯 Работа над ошибками'+(fx.base?': '+fx.base:'')+' ('+fx.ids.length+')';
-    // эхо занятия: через 7 и 21 день — пять вопросов, на которые в занятии ответ был верным. Пока эхо
-    // сохранено как незаконченное, его продолжают через «Продолжить»
-    const eo=$('echoOffer'), ei=user&&!(sideSaved&&sideSaved.key==='__echo')&&!echoSnoozed()
-      ?Object.keys(TOPICS_).map(echoInfo).find(x=>x&&x.which)||null:null;
+    if(fx) planRow(fm,{t:'Ещё раз разобрать ошибки'+(fx.base?': '+fx.base:''),
+      s:fx.ids.length+' '+pl(fx.ids.length,'вопрос','вопроса','вопросов')+' из сегодняшних ошибок и угаданных — сразу после разбора',
+      train:true, min:mins(fx.ids.length,0.7)});
+    // проверка через неделю и через три недели (в коде — эхо занятия): пять вопросов, на которые в занятии
+    // ответ был верным. Пока проверка сохранена как незаконченная, её продолжают через «Продолжить»
+    const eo=$('echoOffer'), allEcho=user?Object.keys(TOPICS_).map(echoInfo):[];
+    const ei=user&&!(sideSaved&&sideSaved.key==='__echo')&&!echoSnoozed()?allEcho.find(x=>x&&x.which)||null:null;
     eo.style.display=ei?'':'none';
     if(ei){
-      const tt=TOPICS_[ei.key].title;
-      $('echoText').innerHTML=G('echoText',ei)||txt((ei.which==='d21'?'Три недели после занятия «':'Неделя после занятия «')+tt+
-        '». '+(ei.ids.length>1?'Несколько вопросов':'Вопрос')+' по памяти, часть — в новых ситуациях. Пояснения — в конце.');
-      $('echoGo').textContent='▶ Эхо занятия — '+ei.ids.length+' вопр.';
+      planRow($('echoGo'),{t:(ei.which==='d21'?'Проверка через три недели: «':'Проверка через неделю: «')+TOPICS_[ei.key].title+'»',
+        s:ei.ids.length+' '+pl(ei.ids.length,'вопрос','вопроса','вопросов')+' по памяти — что запомнилось после занятия, часть в новых ситуациях. Пояснения — в конце',
+        sid:'echoText', zach:true, min:mins(ei.ids.length,1.5)});
       $('echoGo').onclick=()=>startEcho(ei.key);
     }
-    // новое в пройденном занятии: пока такая сессия сохранена как незаконченная, её продолжают через «Продолжить»
+    // новые вопросы в пройденном занятии: пока такая сессия сохранена как незаконченная, её продолжают через «Продолжить»
     const no=$('newOffer'), ni=user&&!(sideSaved&&sideSaved.key==='__new')?Object.keys(TOPICS_).map(newInfo).find(Boolean)||null:null;
     no.style.display=ni?'':'none';
     if(ni){
-      $('newText').textContent=ty('В занятии «'+TOPICS_[ni.key].title+'» появились новые вопросы и схемы. Проходить занятие заново не нужно: новое идёт отдельно.');
-      $('newGo').textContent='▶ Новое в занятии — '+ni.ids.length+' вопр.';
+      planRow($('newGo'),{t:'Новые вопросы в занятии «'+TOPICS_[ni.key].title+'»',
+        s:ni.ids.length+' '+pl(ni.ids.length,'вопрос','вопроса','вопросов')+' появились после того, как вы прошли занятие. Проходить его заново не нужно',
+        sid:'newText', zach:true, min:mins(ni.ids.length,1.5)});
       $('newGo').onclick=()=>startNew(ni.key);
     }
+    // порядок пунктов в разметке — порядок пользы; главная кнопка — у первого видимого
+    const order=[$('resumeBtn'),$('resumeSideBtn'),tb,$('echoGo'),$('newGo'),fm];
+    const shown=order.filter(x=>x.style.display!=='none'&&(x.parentNode.id!=='echoOffer'||eo.style.display!=='none')&&(x.parentNode.id!=='newOffer'||no.style.display!=='none'));
+    const sg=$('suggestBtn'); sg.style.display='none';
+    if(shown.length){
+      const m=[tb,$('echoGo'),$('newGo')].filter(x=>shown.includes(x)).reduce((a,x)=>a+(+x.dataset.min||0),0);
+      $('todayH').textContent='На сегодня';
+      $('todaySub').textContent=ty('Сверху — самое полезное сейчас.'+(m?' Проверки займут около '+m+' '+pl(m,'минуты','минут','минут')+'.':''));
+    } else if(user){
+      // делать нечего: когда следующая проверка и что взять новое — тема по шагам, недоделанная глава или разминка
+      const fresh=!user.history.length, latest=latestByQ();
+      const next=[srsNextDate(),...allEcho.filter(x=>x&&!x.which&&x.nextAt).map(x=>x.nextAt)].filter(Number.isFinite);
+      $('todayH').textContent=fresh?'С чего начать':'На сегодня всё';
+      $('todaySub').textContent=ty(fresh?'Лучше всего начать с темы по шагам: короткий текст, вопросы со схемами, рисунок по памяти.'
+        :'Повторять пока нечего'+(next.length?'. Следующая проверка — '+fmtWhen(Math.min(...next))+'.':'.')+' Можно взять новое:');
+      const tk=Object.keys(TOPICS_).find(k=>{const p=STATS.sectionProgress(user,k,latest);return p.attempted<p.total;});
+      const ck=Object.keys(QUIZ).find(k=>{const p=STATS.sectionProgress(user,k,latest);return p.attempted<p.total;});
+      if(tk) planRow(sg,{t:'Тема по шагам: «'+TOPICS_[tk].title+'»',s:'Прочитать, вспомнить, разобрать схемы, нарисовать по памяти. Около получаса'}), sg.onclick=()=>startTopic(tk);
+      else if(ck){const p=STATS.sectionProgress(user,ck,latest);
+        planRow(sg,{t:'Вопросы по главе: «'+QUIZ[ck].title+'»',s:p.attempted?'Отвечено '+p.attempted+' из '+p.total+'. Глава идёт целиком':'Глава целиком: '+p.total+' '+pl(p.total,'вопрос','вопроса','вопросов')}); sg.onclick=()=>startQuiz(ck);}
+      else{planRow(sg,{t:'Разминка',s:'10 вопросов вперемешку из всех глав. Около 5 минут'}); sg.onclick=startMixed;}
+      sg.style.display=''; shown.push(sg);
+    }
+    order.concat(sg).forEach(x=>x.classList.toggle('main',x===shown[0]));
     // на карточке — освоение, а не лучший процент: сразу повторённая глава даёт высокий процент за счёт
     // узнавания только что виденных вариантов. Освоен вопрос, если последний ответ верен и не угадан,
     // а после ошибки — если он хотя бы раз верно повторён в срок (masteredBy)
@@ -990,7 +1045,6 @@
       el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};
       el.innerHTML=
         '<div class="ic">'+sec.icon+'</div>'+
-        (isTopic?'<span class="tagnew" style="margin-top:8px">Новый формат</span>':'')+
         '<h3>'+esc(sec.title)+'</h3>'+
         (isTopic&&sec.stage?'<div class="stage">'+esc(sec.stage)+'</div>':'')+
         '<div class="d">'+esc(sec.desc)+'</div>'+
@@ -1006,13 +1060,22 @@
     Object.keys(TOPICS_).forEach(key=>tg.appendChild(card(key,TOPICS_[key],true)));
     G('menu');
   }
+  // пункт плана на сегодня: что это, подробности, идёт ли в зачёт и сколько займёт
+  function planRow(btn,o){
+    btn.dataset.min=o.min||'';
+    btn.innerHTML='<span class="trt">'+txt(o.t)+'</span><span class="trs"'+(o.sid?' id="'+o.sid+'"':'')+'>'+txt(o.s)+'</span>'+
+      (o.zach||o.train||o.min?'<span class="trm">'+(o.zach?'<span class="tg zach">в зачёт</span>':'')+(o.train?'<span class="tg train">тренировка, не в зачёт</span>':'')+
+      (o.min?'<span>≈ '+o.min+' мин</span>':'')+'</span>':'');
+  }
+  function pl(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c;}
+  function mins(n,per){return Math.max(1,Math.round(n*per));}
   let menuPage='hub';
   function setMenuPage(p){menuPage=p; renderMenu(); window.scrollTo({top:0}); focusMenu();}
 
   // ---- Sessions ----
   // Глава проходится целиком: задаются все её вопросы, прогресс-бар показывает выполнение главы.
   // Метаданные задают не отбор, а порядок: лёгкие вперёд, темы вперемежку, сложность следует за ответами.
-  const MIXED=10; // блиц-тест: короткая сессия из всех глав
+  const MIXED=10; // разминка (блиц-тест): короткая сессия из всех глав
   // Запасной ключ темы — глава: вопрос без topic не должен сливаться с другими в один бакет.
   const topicOf=q=>q.topic||('гл:'+((qLookup[q.id]||{}).ch||'?'));
   const diffOf=q=>typeof q.difficulty==='number'?q.difficulty:2;
@@ -1036,6 +1099,9 @@
   }
   function takeRetry(s){
     if(!s.later.length)return null;
+    // за три шага до рисунка по памяти повторов не ставим: близнец со схемой-пояснением подсказал бы рисунок.
+    // Подошедшие повторы идут после рисунка
+    if(s.ordered&&s.pool.slice(0,3).some(q=>q.type==='draw'))return null;
     // срок подошёл — или обычные вопросы кончились, и ждать больше нечего
     const i=s.later.findIndex(l=>l.due<=s.idx);
     const k=i>=0?i:(s.pool.length?-1:0);
@@ -1128,21 +1194,21 @@
     // экран итогов мог провисеть открытым через полночь — вчерашние ошибки уже в «Повторении»
     const stale=fromMenu===true?!stored:!!(prev&&prev.finishedAt&&Date.now()>=nextDayStart(prev.finishedAt));
     if(stale){
-      show('menu'); focusMenu(); sayText($('menuNote'),'Список ошибок устарел — эти вопросы ждут в «Повторении».'); return;
+      show('menu'); focusMenu(); sayText($('menuNote'),'Список ошибок устарел — эти вопросы уже в пункте «Повторить трудные вопросы».'); return;
     }
     const ids=(stored?stored.ids:((prev&&prev.fixIds)||[])).filter(id=>qLookup[id]);
-    if(!ids.length||!okToReplace('__fix','🎯 Работа над ошибками'))return;
+    if(!ids.length||!okToReplace('__fix','🎯 Разбор ошибок'))return;
     const raws=ids.map(id=>qLookup[id].raw);
     const base=fixBase(ids);
     // список не стираем здесь: итог работы над ошибками уберёт из него заданные вопросы и добавит новые ошибки,
     // а если выйти, не ответив, он останется в меню
-    session=makeSession('__fix','🎯 Работа над ошибками'+(base?' — '+base:''),raws,raws.length);
+    session=makeSession('__fix','🎯 Разбор ошибок'+(base?' — '+base:''),raws,raws.length);
     session.practice=true; session.base=base;
     beginSession(null,'fixStart');
   }
   function startMixed(){
-    if(!okToReplace('__mixed','⏱ Блиц-тест'))return;
-    session=makeSession('__mixed','⏱ Блиц-тест', mixedPool(MIXED), MIXED);
+    if(!okToReplace('__mixed','⏱ Разминка'))return;
+    session=makeSession('__mixed','⏱ Разминка', mixedPool(MIXED), MIXED);
     beginSession(null,'quizStart');
   }
 
@@ -1168,7 +1234,7 @@
   function echoSnoozed(){try{const v=+localStorage.getItem(ECHO_LATER+user.name); return !!v&&Date.now()<nextDayStart(v);}catch(e){return false;}}
   function startEcho(key){
     const info=echoInfo(key); if(!info||!info.which){renderMenu();return;}
-    const title=(info.which==='d21'?'📅 Эхо через три недели: ':'📅 Эхо через неделю: ')+TOPICS_[key].title;
+    const title=(info.which==='d21'?'📅 Проверка через три недели: ':'📅 Проверка через неделю: ')+TOPICS_[key].title;
     if(!okToReplace('__echo',title))return;
     session=makeSession('__echo',title,info.ids.map(id=>qLookup[id].raw),info.ids.length,true);
     session.echo=info.which; session.base=key;
@@ -1182,7 +1248,7 @@
   function newInfo(key){return user?STATS.newInfo(user,key):null;}
   function startNew(key){
     const info=newInfo(key); if(!info){renderMenu();return;}
-    const title='🆕 Новое в занятии: '+TOPICS_[key].title;
+    const title='🆕 Новые вопросы в занятии: '+TOPICS_[key].title;
     if(!okToReplace('__new',title))return;
     session=makeSession('__new',title,info.ids.map(id=>qLookup[id].raw),info.ids.length,true);
     session.base=key;
@@ -1570,7 +1636,7 @@
     // эхо — проверка через паузу: без повтора в сессии, пояснения — в итогах, ошибка уходит в повторение
     if(s.echo){
       revealAnswer((correct?'<b>✓ Верно.</b> ':'<b>✗ Неверно.</b> ')+'<i>'+(!correct?'Вопрос вернётся завтра — в повторении. '
-        :curItem.conf==='guess'?'Вы отметили «Угадываю» — вопрос вернётся в повторении. ':'')+'Пояснение — в итогах эха.</i>');
+        :curItem.conf==='guess'?'Вы отметили «Угадываю» — вопрос вернётся в повторении. ':'')+'Пояснение — в итогах проверки.</i>');
       if(!correct&&isTopicItem(curItem)) renderWhyChips();
       return;
     }
@@ -1874,10 +1940,10 @@
     const fb=$('fixBtn'), rt=$('retryBtn'), dueNow=user?srsDue().length:0;
     fb.style.display=fixIds.length?'':'none';
     // название — как у самой сессии: «повторить» путалось бы с «Повторением», которое идёт в зачёт
-    fb.textContent='🎯 Работа над ошибками: '+(nWrong&&nGuess?'ошибки и угаданные':nWrong?'ошибки':'угаданные')+' ('+fixIds.length+')';
+    fb.textContent='🎯 Разобрать ещё раз: '+(nWrong&&nGuess?'ошибки и угаданные':nWrong?'ошибки':'угаданные')+' ('+fixIds.length+')';
     if(s.key==='__review'||s.key==='__fix'){
       // после повторения (и после работы над ошибками) — путь к следующей порции повторения на сегодня
-      rt.textContent=s.key==='__review'?'🔁 Ещё '+Math.min(dueNow,REVIEW_MAX)+' на сегодня':'🔁 Повторение на сегодня ('+Math.min(dueNow,REVIEW_MAX)+')';
+      rt.textContent=s.key==='__review'?'🔁 Ещё '+Math.min(dueNow,REVIEW_MAX)+' на сегодня':'🔁 Повторить трудные вопросы ('+Math.min(dueNow,REVIEW_MAX)+')';
       rt.style.display=dueNow?'':'none';
       const reviewFirst=s.key==='__review'&&dueNow;
       rt.className='cta'+(!reviewFirst&&fixIds.length?' secondary':''); fb.className='cta'+(reviewFirst?' secondary':'');
@@ -1885,12 +1951,12 @@
       // эхо и новые вопросы занятия не перепроходят: повтор сразу после пояснений проверял бы узнавание, а не память
       rt.style.display='none'; rt.className='cta secondary'; fb.className='cta';
     } else {
-      rt.textContent=s.key==='__mixed'?'⏱ Новый блиц-тест':TOPICS_[s.key]?'↻ Пройти занятие заново':'↻ Пройти главу заново'; rt.style.display='';
+      rt.textContent=s.key==='__mixed'?'⏱ Ещё одна разминка':TOPICS_[s.key]?'↻ Пройти занятие заново':'↻ Пройти главу заново'; rt.style.display='';
       rt.className='cta'+(fixIds.length?' secondary':''); fb.className='cta';
     }
     // главная кнопка — выше второстепенной, и Tab доходит до неё первой
     if(rt.className==='cta'&&fb.className!=='cta') rt.parentNode.insertBefore(rt,fb); else fb.parentNode.insertBefore(fb,rt);
-    $('rFoot').textContent=fixIds.length?'Ошибки и угаданные уже в очереди повторения — вернутся не раньше завтра. Работа над ошибками сейчас — тренировка, в зачёт идёт повторение.':'';
+    $('rFoot').textContent=fixIds.length?'Ошибки и угаданные уже в очереди повторения — вернутся не раньше завтра. Разбор сейчас — тренировка, в зачёт идёт повторение.':'';
     $('rFoot').style.display=fixIds.length?'':'none';
     if(s.key.slice(0,2)!=='__') award(TOPICS_[s.key]?'lesson':'complete');
     const rb=$('rAchv'); rb.innerHTML='';
@@ -2033,9 +2099,9 @@
   });
   // при возврате в меню фокус — на первое действие, а не в скрытый экран
   function focusMenu(){
-    const f=[$('resumeBtn'),$('resumeSideBtn'),$('reviewTodayBtn'),$('fixMenuBtn')].find(b=>b.style.display!=='none')
-      ||($('echoOffer').style.display!=='none'?$('echoGo'):null)
-      ||{hub:$('modeBlitz'),chapters:$('chaptersBack'),topics:$('topicsBack')}[menuPage];
+    // на главной — первый пункт плана на сегодня (он же главная кнопка), иначе первый режим
+    const f=menuPage==='hub'?(document.querySelector('#hubView .trow.main')||$('modeTopic'))
+      :{chapters:$('chaptersBack'),topics:$('topicsBack')}[menuPage];
     if(f)f.focus({preventScroll:true});
   }
 
@@ -2049,9 +2115,9 @@
       alert(next?'Сейчас повторять нечего. Следующее повторение — '+fmtWhen(next)+'.':'Сейчас в очереди повторения ничего нет.');
       return;
     }
-    if(!okToReplace('__review','🔁 Повторение'))return;
+    if(!okToReplace('__review','🔁 Трудные вопросы'))return;
     const qs=due.map(id=>qLookup[id].raw);
-    session=makeSession('__review','🔁 Повторение', qs, qs.length);
+    session=makeSession('__review','🔁 Трудные вопросы', qs, qs.length);
     beginSession(null,'reviewStart');
   }
 
@@ -2071,7 +2137,7 @@
       '<div class="stat"><b style="color:'+accCol+'">'+acc+'%</b><span>точность в тестах</span></div>'+
       '<div class="stat"><b style="color:var(--amber)">'+due.length+'</b><span>можно повторить сейчас</span></div>';
     const rb=$('reviewBtn');
-    rb.textContent='🔁 Повторение на сегодня'+(due.length?' ('+Math.min(due.length,REVIEW_MAX)+(due.length>REVIEW_MAX?' из '+due.length:'')+')':'');
+    rb.textContent='🔁 Повторить трудные вопросы'+(due.length?' ('+Math.min(due.length,REVIEW_MAX)+(due.length>REVIEW_MAX?' из '+due.length:'')+')':'');
     rb.setAttribute('aria-disabled',String(!due.length)); rb.setAttribute('aria-describedby','reviewNote');
     $('reviewNote').textContent=mistakes.length
       ?'В очереди повторения: '+mistakes.length+'. Вопрос с ошибкой возвращается на следующий день, затем через 3, 7 и 21 день. После четырёх верных ответов в срок он уходит из очереди.'+(!due.length&&next?' Следующее повторение — '+fmtWhen(next)+'.':'')
@@ -2133,7 +2199,7 @@
       const F=STATS.lessonFacts(user,key), mins=F.minutes;
       const cal=F.calibration.map(c=>c.label+' — верно '+c.ok+' из '+c.n);
       h+='<details class="goals"><summary>Для взрослого: цели занятия «'+esc(t.title)+'» — устойчиво '+gs.filter(g=>g.state==='stable').length+' из '+gs.length+'</summary>'+
-        '<p class="sub">«До» — вопросы до чтения, «после» — первые ответы в занятии, «неделя» и «три недели» — эхо. Устойчиво — через неделю и позже верно решена задача в новой ситуации. Ученик один, числа малые: они показывают направление.</p>'+
+        '<p class="sub">«До» — вопросы до чтения, «после» — первые ответы в занятии, «неделя» и «три недели» — проверки через паузу. Устойчиво — через неделю и позже верно решена задача в новой ситуации. Ученик один, числа малые: они показывают направление.</p>'+
         // по цели — карточкой, а не таблицей: на экране телефона шесть колонок не помещаются
         '<ul class="glist">'+gs.map(g=>'<li><b>'+esc(GOAL_STATE[g.state])+'.</b> '+txt(g.goal.text)+
           '<span class="gnums">До: '+r(g.pre)+' · после: '+r(g.after)+' · через неделю: '+r(g.d7)+' · через три недели: '+r(g.d21)+'</span></li>').join('')+'</ul>'+
@@ -2201,7 +2267,7 @@
     const CL={sure:'знаю',unsure:'сомневаюсь',guess:'угадываю'};
     const rows=[['datetime','chapter','session','result','attempt','confidence','question']];
     user.history.forEach(h=>{
-      rows.push([localStamp(h.t,true), secTitle(h.ch), h.mode==='review'?'повторение':h.mode==='practice'?'работа над ошибками':h.mode==='echo'?'эхо занятия':h.mode==='pre'?'до чтения':'тест', h.correct?'верно':'ошибка', (h.mode==='practice'?h.again:h.retry)?'повтор':'первая', CL[h.conf]||'', (qLookup[h.id]?qLookup[h.id].raw.q:(h.q||h.id))]);
+      rows.push([localStamp(h.t,true), secTitle(h.ch), h.mode==='review'?'повторение':h.mode==='practice'?'разбор ошибок':h.mode==='echo'?'проверка через паузу':h.mode==='pre'?'до чтения':'тест', h.correct?'верно':'ошибка', (h.mode==='practice'?h.again:h.retry)?'повтор':'первая', CL[h.conf]||'', (qLookup[h.id]?qLookup[h.id].raw.q:(h.q||h.id))]);
     });
     const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
     download('bio-istoriya-'+safe(user.name)+'-'+dstamp()+'.csv', '﻿'+csv, 'text/csv;charset=utf-8');
@@ -2328,7 +2394,7 @@
     const n=$('loginInput').value.trim();
     if(!n) return;
     keepStorage();
-    loadUser(n); saveUser(); $('userName').textContent=n; show('menu');
+    loadUser(n); saveUser(); $('userName').textContent=n; show('menu'); focusMenu();
   }
   $('loginBtn').onclick=doLogin;
   $('loginInput').onkeydown=e=>{if(e.key==='Enter')doLogin();};

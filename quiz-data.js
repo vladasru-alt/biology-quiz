@@ -12981,6 +12981,7 @@ const TOPICS = {
         id: "t1-002",
         goal: "t1-g7",
         type: "truefalse",
+        whyFig: "plant-day-night",
         pre: true,
         level: "understand",
         steps: 2,
@@ -13131,6 +13132,7 @@ const TOPICS = {
         id: "t1-007",
         goal: "t1-g3",
         type: "single",
+        whyFig: "enzyme-ph",
         level: "apply",
         steps: 3,
         topic: "ферменты: условия работы",
@@ -13181,6 +13183,7 @@ const TOPICS = {
         id: "t1-009",
         goal: "t1-g4",
         type: "single",
+        whyFig: "atp-cycle",
         recall: true,
         level: "understand",
         steps: 2,
@@ -13229,7 +13232,7 @@ const TOPICS = {
         goal: "t1-g5",
         type: "single",
         fig: "cell-organelles",
-        whyFig: ["organelles-key", "mito-structure"],
+        whyFig: ["organelles-key", "mito-structure", "mito-photo"],
         fixed: true,
         level: "understand",
         steps: 2,
@@ -13247,7 +13250,7 @@ const TOPICS = {
         goal: "t1-g6",
         type: "single",
         recall: true,
-        whyFig: "mito-photo",
+        whyFig: "burn-vs-resp",
         level: "understand",
         steps: 3,
         topic: "дыхание и горение",
@@ -13294,6 +13297,7 @@ const TOPICS = {
         id: "t1-015",
         goal: "t1-g6",
         type: "match",
+        whyFig: "ferment-atp",
         level: "understand",
         steps: 2,
         topic: "брожение",
@@ -13308,6 +13312,7 @@ const TOPICS = {
         id: "t1-016",
         goal: "t1-g7",
         type: "order",
+        whyFig: "o2-path",
         level: "understand",
         steps: 2,
         topic: "дыхание и газообмен",
@@ -13508,6 +13513,7 @@ const TOPICS = {
       {
         id: "t1-109",
         type: "single",
+        whyFig: "enzyme-ph",
         goal: "t1-g3",
         level: "apply",
         steps: 3,
@@ -13522,6 +13528,7 @@ const TOPICS = {
       {
         id: "t1-110",
         type: "single",
+        whyFig: "atp-cycle",
         goal: "t1-g4",
         recall: true,
         level: "apply",
@@ -13618,6 +13625,7 @@ const TOPICS = {
       {
         id: "t1-116",
         type: "single",
+        whyFig: "ferment-atp",
         goal: "t1-g6",
         recall: true,
         level: "apply",
@@ -13634,6 +13642,7 @@ const TOPICS = {
       {
         id: "t1-117",
         type: "single",
+        whyFig: "ferment-atp",
         goal: "t1-g6",
         level: "apply",
         steps: 3,
@@ -13649,6 +13658,7 @@ const TOPICS = {
       {
         id: "t1-118",
         type: "twotier",
+        whyFig: "burn-vs-resp",
         goal: "t1-g6",
         level: "apply",
         steps: 3,
@@ -13667,6 +13677,7 @@ const TOPICS = {
       {
         id: "t1-121",
         type: "single",
+        whyFig: "o2-path",
         goal: "t1-g7",
         recall: true,
         level: "apply",
@@ -13701,6 +13712,7 @@ const TOPICS = {
       {
         id: "t1-119",
         type: "single",
+        whyFig: "plant-day-night",
         goal: "t1-g7",
         level: "analyze",
         steps: 3,
@@ -13783,6 +13795,36 @@ const figures = {
     w: 640,
     h: 583,
     credit: "Фото: Samuele Madini, Wikimedia Commons, общественное достояние. Снимок уменьшен"
+  },
+  "enzyme-ph": {
+    alt: "График: по горизонтали кислотность среды pH от 0 до 10 — от кислой через нейтральную к щелочной, по вертикали активность фермента. Красная кривая — пепсин, фермент желудка: высокая около pH 2 и почти ноль начиная с pH 4–5. Синяя кривая — трипсин, фермент кишечника: высокая около pH 8 и почти ноль в кислой среде. Жёлтая полоса — среда желудка около pH 2, зелёная — среда кишечника около pH 8. Вне своей среды фермент почти не работает.",
+    caption: "У каждого фермента своя среда: пепсину нужна кислая, трипсину — слабощелочная. Вне своей среды фермент почти не работает (условный график)",
+    svg: '<svg viewBox="0 0 440 290" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif"><rect x="104.75" y="40" width="54.75" height="182" fill="#f0b429" opacity="0.13"/><rect x="323.75" y="40" width="36.5" height="182" fill="#3e8e41" opacity="0.12"/><text x="132.125" y="32" font-size="13" text-anchor="middle" fill="#8a6100">желудок</text><text x="342" y="32" font-size="13" text-anchor="middle" fill="#2e6b31">кишечник</text><g stroke="#1d2a3a" stroke-width="2" fill="none"><path d="M50 224V28"/><path d="M48 222H424"/></g><path d="M44 36L50 24L56 36Z M416 216L428 222L416 228Z" fill="#1d2a3a"/><g stroke="#1d2a3a" stroke-width="1.5"><path d="M50 222v6"/><path d="M123 222v6"/><path d="M196 222v6"/><path d="M269 222v6"/><path d="M342 222v6"/><path d="M415 222v6"/></g><text x="50" y="243" font-size="13" text-anchor="middle" fill="#1d2a3a">0</text><text x="123" y="243" font-size="13" text-anchor="middle" fill="#1d2a3a">2</text><text x="196" y="243" font-size="13" text-anchor="middle" fill="#1d2a3a">4</text><text x="269" y="243" font-size="13" text-anchor="middle" fill="#1d2a3a">6</text><text x="342" y="243" font-size="13" text-anchor="middle" fill="#1d2a3a">8</text><text x="415" y="243" font-size="13" text-anchor="middle" fill="#1d2a3a">10</text><text x="86.5" y="262" font-size="13" text-anchor="middle" fill="#5d6d7e">кислая</text><text x="305.5" y="262" font-size="13" text-anchor="middle" fill="#5d6d7e">нейтральная</text><text x="424" y="262" font-size="13" text-anchor="end" fill="#5d6d7e">щелочная</text><text x="424" y="282" font-size="14" text-anchor="end" fill="#1d2a3a">кислотность среды, pH</text><text transform="translate(26 131) rotate(-90)" font-size="14" fill="#1d2a3a" text-anchor="middle">активность фермента</text><path d="M50 213.1L53.7 211.1L57.3 208.5L61 205L64.6 200.5L68.3 195L71.9 188.2L75.6 180.2L79.2 170.7L82.9 160L86.5 148.1L90.2 135.3L93.8 121.8L97.5 108L101.1 94.6L104.8 81.9L108.4 70.5L112.1 61.1L115.7 53.9L119.4 49.5L123 48L126.7 49.5L130.3 53.9L134 61.1L137.6 70.5L141.3 81.9L144.9 94.6L148.6 108L152.2 121.8L155.9 135.3L159.5 148.1L163.2 160L166.8 170.7L170.5 180.2L174.1 188.2L177.8 195L181.4 200.5L185.1 205L188.7 208.5L192.4 211.1L196 213.1L199.6 214.6L203.3 215.7L207 216.5L210.6 217L214.3 217.3L217.9 217.6L221.6 217.7L225.2 217.8L228.9 217.9L232.5 217.9L236.2 218L239.8 218L243.5 218L247.1 218L250.8 218L254.4 218L258.1 218L261.7 218L265.4 218L269 218L272.7 218L276.3 218L280 218L283.6 218L287.3 218L290.9 218L294.6 218L298.2 218L301.9 218L305.5 218L309.2 218L312.8 218L316.5 218L320.1 218L323.8 218L327.4 218L331.1 218L334.7 218L338.4 218L342 218L345.7 218L349.3 218L353 218L356.6 218L360.3 218L363.9 218L367.5 218L371.2 218L374.9 218L378.5 218L382.2 218L385.8 218L389.5 218L393.1 218L396.8 218L400.4 218L404 218L407.7 218L411.4 218L415 218" fill="none" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/><path d="M50 218L53.7 218L57.3 218L61 218L64.6 218L68.3 218L71.9 218L75.6 218L79.2 218L82.9 218L86.5 218L90.2 218L93.8 218L97.5 218L101.1 218L104.8 218L108.4 218L112.1 218L115.7 218L119.4 218L123 218L126.7 218L130.3 218L134 218L137.6 218L141.3 218L144.9 218L148.6 218L152.2 218L155.9 218L159.5 218L163.2 218L166.8 218L170.5 218L174.1 218L177.8 218L181.4 218L185.1 218L188.7 218L192.4 218L196 218L199.6 218L203.3 218L207 218L210.6 217.9L214.3 217.9L217.9 217.9L221.6 217.8L225.2 217.7L228.9 217.6L232.5 217.4L236.2 217.1L239.8 216.7L243.5 216.2L247.1 215.5L250.8 214.6L254.4 213.4L258.1 211.9L261.7 209.9L265.4 207.5L269 204.5L272.7 200.8L276.3 196.3L280 191.1L283.6 185.1L287.3 178.1L290.9 170.3L294.6 161.6L298.2 152.2L301.9 142.2L305.5 131.7L309.2 121L312.8 110.2L316.5 99.8L320.1 89.9L323.8 80.9L327.4 73L331.1 66.6L334.7 61.9L338.4 59L342 58L345.7 59L349.3 61.9L353 66.6L356.6 73L360.3 80.9L363.9 89.9L367.5 99.8L371.2 110.2L374.9 121L378.5 131.7L382.2 142.2L385.8 152.2L389.5 161.6L393.1 170.3L396.8 178.1L400.4 185.1L404 191.1L407.7 196.3L411.4 200.8L415 204.5" fill="none" stroke="#2a6fdb" stroke-width="3" stroke-linecap="round"/><text x="163.15" y="132" font-size="15" font-weight="700" fill="#c0392b">пепсин</text><text x="163.15" y="150" font-size="13" fill="#c0392b">фермент желудка</text><text x="298.2" y="74" font-size="15" text-anchor="end" font-weight="700" fill="#2a6fdb">трипсин</text><text x="298.2" y="92" font-size="13" text-anchor="end" fill="#2a6fdb">фермент кишечника</text></svg>'
+  },
+  "atp-cycle": {
+    alt: "Схема-круговорот. Вверху молекула АТФ: аденозин и три фосфата, подпись «заряжена». Внизу АДФ и отдельный фосфат — «разряжена». Слева стрелка энергии из глюкозы — дыхание клетки: за её счёт АДФ и фосфат снова соединяются в АТФ, стрелка идёт снизу вверх. Справа стрелка сверху вниз: АТФ отдаёт фосфат и превращается в АДФ, освобождённая энергия уходит на работу клетки — движение, синтез веществ, перенос веществ.",
+    caption: "АТФ переносит энергию: дыхание «заряжает» АДФ до АТФ, работа клетки тратит АТФ, и снова получаются АДФ и фосфат",
+    svg: '<svg viewBox="0 0 440 290" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif"><rect x="126" y="50" width="74" height="32" rx="8" fill="#e8eef8" stroke="#3d5a80" stroke-width="2"/><text x="163" y="71" font-size="12.5" text-anchor="middle" fill="#1d2a3a">аденозин</text><path d="M200 66H206" stroke="#3d5a80" stroke-width="2"/><circle cx="218" cy="66" r="12" fill="#ffd766" stroke="#c2620c" stroke-width="2"/><text x="218" y="71" font-size="13" text-anchor="middle" font-weight="700" fill="#1d2a3a">Ф</text><path d="M230 66H236" stroke="#3d5a80" stroke-width="2"/><circle cx="248" cy="66" r="12" fill="#ffd766" stroke="#c2620c" stroke-width="2"/><text x="248" y="71" font-size="13" text-anchor="middle" font-weight="700" fill="#1d2a3a">Ф</text><path d="M260 66H266" stroke="#3d5a80" stroke-width="2"/><circle cx="278" cy="66" r="12" fill="#ffd766" stroke="#c2620c" stroke-width="2"/><text x="278" y="71" font-size="13" text-anchor="middle" font-weight="700" fill="#1d2a3a">Ф</text><text x="220" y="30" font-size="18" text-anchor="middle" font-weight="700" fill="#1d2a3a">АТФ</text><text x="330" y="72" font-size="13" fill="#5d6d7e">«заряжена»</text><rect x="126" y="220" width="74" height="32" rx="8" fill="#e8eef8" stroke="#3d5a80" stroke-width="2"/><text x="163" y="241" font-size="12.5" text-anchor="middle" fill="#1d2a3a">аденозин</text><path d="M200 236H206" stroke="#3d5a80" stroke-width="2"/><circle cx="218" cy="236" r="12" fill="#ffd766" stroke="#c2620c" stroke-width="2"/><text x="218" y="241" font-size="13" text-anchor="middle" font-weight="700" fill="#1d2a3a">Ф</text><path d="M230 236H236" stroke="#3d5a80" stroke-width="2"/><circle cx="248" cy="236" r="12" fill="#ffd766" stroke="#c2620c" stroke-width="2"/><text x="248" y="241" font-size="13" text-anchor="middle" font-weight="700" fill="#1d2a3a">Ф</text><circle cx="296" cy="236" r="12" fill="#ffd766" stroke="#c2620c" stroke-width="2"/><text x="296" y="241" font-size="13" text-anchor="middle" font-weight="700" fill="#1d2a3a">Ф</text><text x="220" y="278" font-size="18" text-anchor="middle" font-weight="700" fill="#1d2a3a">АДФ + фосфат</text><text x="348" y="242" font-size="13" fill="#5d6d7e">«разряжена»</text><path d="M120 222C82 196 82 108 120 82" fill="none" stroke="#1d2a3a" stroke-width="2.4"/><path d="M120 82L106 86L116 96Z" fill="#1d2a3a"/><path d="M300 92C338 118 338 190 300 220" fill="none" stroke="#1d2a3a" stroke-width="2.4"/><path d="M300 220L314 216L304 206Z" fill="#1d2a3a"/><path d="M6 152L72 152" stroke="#c2620c" stroke-width="3" fill="none"/><path d="M84 152L72 146L72 158Z" fill="#c2620c"/><text x="6" y="126" font-size="14" font-weight="700" fill="#9a4d08">энергия</text><text x="6" y="143" font-size="13" fill="#9a4d08">из глюкозы</text><text x="6" y="176" font-size="13" fill="#9a4d08">дыхание</text><text x="6" y="192" font-size="13" fill="#9a4d08">клетки</text><path d="M328 152L424 152" stroke="#c2620c" stroke-width="3" fill="none"/><path d="M436 152L424 146L424 158Z" fill="#c2620c"/><text x="434" y="126" font-size="14" text-anchor="end" font-weight="700" fill="#9a4d08">энергия</text><text x="434" y="143" font-size="13" text-anchor="end" fill="#9a4d08">на работу:</text><text x="434" y="176" font-size="13" text-anchor="end" fill="#9a4d08">движение,</text><text x="434" y="192" font-size="13" text-anchor="end" fill="#9a4d08">синтез,</text><text x="434" y="208" font-size="13" text-anchor="end" fill="#9a4d08">перенос веществ</text></svg>'
+  },
+  "burn-vs-resp": {
+    alt: "Схема: вверху уровень «глюкоза + кислород», внизу — «углекислый газ + вода», расстояние между ними одинаково для обоих путей: энергии освобождается столько же. Слева горение: одна большая стрелка вниз и вспышка — вся энергия сразу уходит в тепло и свет. Справа дыхание в клетке: лестница из восьми мелких ступенек, каждая ступенька — свой фермент; на нескольких ступеньках энергия запасается в АТФ, на других понемногу уходит теплом. Завиток на схеме — тепло.",
+    caption: "Горение и дыхание дают одни и те же вещества и одинаковое количество энергии. При горении она выходит сразу, в клетке — мелкими шагами, и часть её запасается в АТФ",
+    svg: '<svg viewBox="0 0 440 340" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif"><path d="M60 70H430 M60 262H430" stroke="#5d6d7e" stroke-width="1.3" stroke-dasharray="5 4"/><text x="245" y="40" font-size="15" text-anchor="middle" font-weight="700" fill="#1d2a3a">глюкоза + кислород</text><text x="245" y="286" font-size="15" text-anchor="middle" font-weight="700" fill="#1d2a3a">углекислый газ + вода</text><text transform="translate(22 166) rotate(-90)" font-size="13" fill="#1d2a3a" text-anchor="middle">энергия в веществах</text><path d="M38 262V70" stroke="#1d2a3a" stroke-width="1.6"/><path d="M33 80L38 70L43 80Z" fill="#1d2a3a"/><text x="118" y="62" font-size="14" text-anchor="middle" font-weight="700" fill="#c0392b">горение</text><path d="M100 74L100 242" stroke="#c0392b" stroke-width="4" fill="none"/><path d="M100 258L108 242L92 242Z" fill="#c0392b"/><path d="M150 120L154.8 136.8L169.3 127L162.1 143L179.5 144.8L163.8 152.4L176 165L159 160.7L160.3 178.2L150 164L139.7 178.2L141 160.7L124 165L136.2 152.4L120.5 144.8L137.9 143L130.7 127L145.2 136.8Z" fill="#ffd2a6" stroke="#c0392b" stroke-width="1.6" stroke-linejoin="round"/><text x="150" y="212" font-size="13" text-anchor="middle" fill="#c0392b">всё сразу —</text><text x="150" y="228" font-size="13" text-anchor="middle" fill="#c0392b">тепло и свет</text><text x="330" y="62" font-size="14" text-anchor="middle" font-weight="700" fill="#2e6b31">дыхание в клетке</text><path d="M236 70H253V94H270V118H287V142H304V166H321V190H338V214H355V238H372V262" fill="none" stroke="#2e6b31" stroke-width="3" stroke-linejoin="round"/><path d="M272 106L277.2 104.7" stroke="#c2620c" stroke-width="1.6" fill="none"/><path d="M284 103L276.4 101.3L278.1 108.1Z" fill="#c2620c"/><rect x="284" y="91" width="36" height="20" rx="10" fill="#ffd766" stroke="#c2620c" stroke-width="1.5"/><text x="302" y="105.5" font-size="12" text-anchor="middle" font-weight="700" fill="#1d2a3a">АТФ</text><path d="M306 154L311.2 152.7" stroke="#c2620c" stroke-width="1.6" fill="none"/><path d="M318 151L310.4 149.3L312.1 156.1Z" fill="#c2620c"/><rect x="318" y="139" width="36" height="20" rx="10" fill="#ffd766" stroke="#c2620c" stroke-width="1.5"/><text x="336" y="153.5" font-size="12" text-anchor="middle" font-weight="700" fill="#1d2a3a">АТФ</text><path d="M340 202L345.2 200.7" stroke="#c2620c" stroke-width="1.6" fill="none"/><path d="M352 199L344.4 197.3L346.1 204.1Z" fill="#c2620c"/><rect x="352" y="187" width="36" height="20" rx="10" fill="#ffd766" stroke="#c2620c" stroke-width="1.5"/><text x="370" y="201.5" font-size="12" text-anchor="middle" font-weight="700" fill="#1d2a3a">АТФ</text><path d="M374 250L379.2 248.7" stroke="#c2620c" stroke-width="1.6" fill="none"/><path d="M386 247L378.4 245.3L380.1 252.1Z" fill="#c2620c"/><rect x="386" y="235" width="36" height="20" rx="10" fill="#ffd766" stroke="#c2620c" stroke-width="1.5"/><text x="404" y="249.5" font-size="12" text-anchor="middle" font-weight="700" fill="#1d2a3a">АТФ</text><path d="M291 130q4 -4 0 -8q-4 -4 0 -8" stroke="#c2620c" stroke-width="2" fill="none"/><path d="M325 178q4 -4 0 -8q-4 -4 0 -8" stroke="#c2620c" stroke-width="2" fill="none"/><path d="M359 226q4 -4 0 -8q-4 -4 0 -8" stroke="#c2620c" stroke-width="2" fill="none"/><text x="250" y="222" font-size="12.5" fill="#2e6b31">каждый шаг —</text><text x="250" y="237" font-size="12.5" fill="#2e6b31">свой фермент</text><rect x="40" y="298" width="36" height="20" rx="10" fill="#ffd766" stroke="#c2620c" stroke-width="1.5"/><text x="58" y="312.5" font-size="12" text-anchor="middle" font-weight="700" fill="#1d2a3a">АТФ</text><text x="82" y="313" font-size="13" fill="#9a4d08">— часть энергии запасается в АТФ</text><path d="M58 338q4 -4 0 -8q-4 -4 0 -8" stroke="#c2620c" stroke-width="2" fill="none"/><text x="82" y="334" font-size="13" fill="#9a4d08">— остальное понемногу уходит теплом</text></svg>'
+  },
+  "ferment-atp": {
+    alt: "Схема из трёх строк, все начинаются от глюкозы. Кислородное дыхание: получаются углекислый газ и вода, полоска АТФ длинная — в 15–20 раз больше, чем при брожении. Спиртовое брожение у дрожжей: спирт и углекислый газ, 2 АТФ. Молочнокислое брожение в мышцах: молочная кислота, 2 АТФ. Подпись: без кислорода глюкоза расщепляется не до конца.",
+    caption: "Брожение останавливается на полпути: из молекулы глюкозы — всего 2 АТФ, а кислородное дыхание доводит глюкозу до углекислого газа и воды",
+    svg: '<svg viewBox="0 0 440 318" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif"><rect x="6" y="8" width="96" height="34" rx="8" fill="#fff5d6" stroke="#b58a1b" stroke-width="2"/><text x="54" y="31" font-size="15" text-anchor="middle" font-weight="700" fill="#1d2a3a">глюкоза</text><text x="205" y="30" font-size="13" fill="#5d6d7e">что получается</text><text x="316" y="30" font-size="13" fill="#5d6d7e">сколько АТФ</text><path d="M30 42V92H40" stroke="#1d2a3a" stroke-width="2" fill="none"/><path d="M40 92L36 92" stroke="#1d2a3a" stroke-width="2" fill="none"/><path d="M44 92L36 88L36 96Z" fill="#1d2a3a"/><rect x="46" y="66" width="140" height="52" rx="8" fill="#f3f6fa" stroke="#2e6b31" stroke-width="2"/><text x="116" y="87" font-size="12.5" text-anchor="middle" font-weight="700" fill="#2e6b31">кислородное</text><text x="116" y="104" font-size="12.5" text-anchor="middle" fill="#2e6b31">дыхание</text><path d="M188 92L194 92" stroke="#1d2a3a" stroke-width="2" fill="none"/><path d="M202 92L194 88L194 96Z" fill="#1d2a3a"/><text x="205" y="88" font-size="13.5" fill="#1d2a3a">углекислый газ</text><text x="205" y="105" font-size="13.5" fill="#1d2a3a">и вода</text><rect x="316" y="83" width="114" height="18" rx="3" fill="#ffd766" stroke="#c2620c" stroke-width="1.5"/><text x="373" y="118" font-size="12.5" text-anchor="middle" fill="#9a4d08">в 15–20 раз больше</text><path d="M30 42V172H40" stroke="#1d2a3a" stroke-width="2" fill="none"/><path d="M40 172L36 172" stroke="#1d2a3a" stroke-width="2" fill="none"/><path d="M44 172L36 168L36 176Z" fill="#1d2a3a"/><rect x="46" y="146" width="140" height="52" rx="8" fill="#f3f6fa" stroke="#8a5a00" stroke-width="2"/><text x="116" y="167" font-size="12.5" text-anchor="middle" font-weight="700" fill="#8a5a00">спиртовое брожение</text><text x="116" y="184" font-size="12.5" text-anchor="middle" fill="#8a5a00">(дрожжи)</text><path d="M188 172L194 172" stroke="#1d2a3a" stroke-width="2" fill="none"/><path d="M202 172L194 168L194 176Z" fill="#1d2a3a"/><text x="205" y="168" font-size="13.5" fill="#1d2a3a">спирт и</text><text x="205" y="185" font-size="13.5" fill="#1d2a3a">углекислый газ</text><rect x="316" y="163" width="6" height="18" rx="3" fill="#ffd766" stroke="#c2620c" stroke-width="1.5"/><text x="328" y="177" font-size="12.5" text-anchor="start" font-weight="700" fill="#9a4d08">2 АТФ</text><path d="M30 42V252H40" stroke="#1d2a3a" stroke-width="2" fill="none"/><path d="M40 252L36 252" stroke="#1d2a3a" stroke-width="2" fill="none"/><path d="M44 252L36 248L36 256Z" fill="#1d2a3a"/><rect x="46" y="226" width="140" height="52" rx="8" fill="#f3f6fa" stroke="#8a5a00" stroke-width="2"/><text x="116" y="247" font-size="12.5" text-anchor="middle" font-weight="700" fill="#8a5a00">молочнокислое</text><text x="116" y="264" font-size="12.5" text-anchor="middle" fill="#8a5a00">брожение (мышцы)</text><path d="M188 252L194 252" stroke="#1d2a3a" stroke-width="2" fill="none"/><path d="M202 252L194 248L194 256Z" fill="#1d2a3a"/><text x="205" y="248" font-size="13.5" fill="#1d2a3a">молочная</text><text x="205" y="265" font-size="13.5" fill="#1d2a3a">кислота</text><rect x="316" y="243" width="6" height="18" rx="3" fill="#ffd766" stroke="#c2620c" stroke-width="1.5"/><text x="328" y="257" font-size="12.5" text-anchor="start" font-weight="700" fill="#9a4d08">2 АТФ</text><text x="6" y="306" font-size="12.5" fill="#5d6d7e">Без кислорода глюкоза расщепляется не до конца — АТФ мало</text></svg>'
+  },
+  "o2-path": {
+    alt: "Схема из трёх частей слева направо. Лёгкие: вдох и выдох обновляют воздух. Кровь: эритроциты несут кислород. Клетка тела: в ней идёт дыхание клетки, здесь кислород тратится. Синие стрелки кислорода идут слева направо: воздух — лёгкие — кровь — клетка. Серые стрелки углекислого газа идут обратно: клетка — кровь — лёгкие — воздух.",
+    caption: "Вдох и выдох обновляют воздух в лёгких, а дышат сами клетки: кровь приносит им кислород и уносит углекислый газ",
+    svg: '<svg viewBox="0 0 440 252" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif"><path d="M70 52V70" stroke="#8a4b4b" stroke-width="5" stroke-linecap="round"/><path d="M66 72C40 70 26 100 28 128C30 150 54 156 64 140C68 122 66 96 66 72Z" fill="#f6c9c4" stroke="#a5524b" stroke-width="2"/><path d="M74 72C100 70 114 100 112 128C110 150 86 156 76 140C72 122 74 96 74 72Z" fill="#f6c9c4" stroke="#a5524b" stroke-width="2"/><text x="70" y="30" font-size="14" text-anchor="middle" font-weight="700" fill="#1d2a3a">лёгкие</text><text x="70" y="176" font-size="12.5" text-anchor="middle" fill="#5d6d7e">вдох и выдох</text><text x="70" y="191" font-size="12.5" text-anchor="middle" fill="#5d6d7e">обновляют воздух</text><text x="200" y="30" font-size="14" text-anchor="middle" font-weight="700" fill="#1d2a3a">кровь</text><path d="M150 96H252" stroke="#c0392b" stroke-width="22" stroke-linecap="round" opacity="0.18"/><ellipse cx="172" cy="96" rx="11" ry="8" fill="#d9534f" stroke="#9e2a26" stroke-width="1.5"/><ellipse cx="172" cy="96" rx="4.5" ry="3" fill="#b83c38"/><ellipse cx="200" cy="96" rx="11" ry="8" fill="#d9534f" stroke="#9e2a26" stroke-width="1.5"/><ellipse cx="200" cy="96" rx="4.5" ry="3" fill="#b83c38"/><ellipse cx="228" cy="96" rx="11" ry="8" fill="#d9534f" stroke="#9e2a26" stroke-width="1.5"/><ellipse cx="228" cy="96" rx="4.5" ry="3" fill="#b83c38"/><text x="200" y="176" font-size="12.5" text-anchor="middle" fill="#5d6d7e">эритроциты</text><text x="200" y="191" font-size="12.5" text-anchor="middle" fill="#5d6d7e">несут кислород</text><text x="362" y="30" font-size="14" text-anchor="middle" font-weight="700" fill="#1d2a3a">клетка тела</text><rect x="300" y="52" width="124" height="92" rx="18" fill="#eef4ec" stroke="#4f7a45" stroke-width="2.2" stroke-dasharray="7 4"/><text x="362" y="96" font-size="14" text-anchor="middle" font-weight="700" fill="#2e5a22">дыхание</text><text x="362" y="113" font-size="14" text-anchor="middle" font-weight="700" fill="#2e5a22">клетки</text><text x="362" y="176" font-size="12.5" text-anchor="middle" fill="#5d6d7e">здесь кислород</text><text x="362" y="191" font-size="12.5" text-anchor="middle" fill="#5d6d7e">тратится</text><path d="M10 50L44 50" stroke="#2a6fdb" stroke-width="2.6" fill="none"/><path d="M54 50L44 45L44 55Z" fill="#2a6fdb"/><text x="6" y="42" font-size="13" font-weight="700" fill="#2a6fdb">O₂</text><path d="M54 64L20 64" stroke="#5d6d7e" stroke-width="2.2" fill="none"/><path d="M10 64L20 69L20 59Z" fill="#5d6d7e"/><text x="6" y="84" font-size="12.5" font-weight="700" fill="#5d6d7e">CO₂</text><path d="M114 90L140 90" stroke="#2a6fdb" stroke-width="2.6" fill="none"/><path d="M150 90L140 85L140 95Z" fill="#2a6fdb"/><path d="M256 90L288 90" stroke="#2a6fdb" stroke-width="2.6" fill="none"/><path d="M298 90L288 85L288 95Z" fill="#2a6fdb"/><text x="134" y="82" font-size="13" text-anchor="middle" font-weight="700" fill="#2a6fdb">O₂</text><text x="277" y="82" font-size="13" text-anchor="middle" font-weight="700" fill="#2a6fdb">O₂</text><path d="M298 118L265 118" stroke="#5d6d7e" stroke-width="2.2" fill="none"/><path d="M256 118L265 122.5L265 113.5Z" fill="#5d6d7e"/><path d="M150 118L123 118" stroke="#5d6d7e" stroke-width="2.2" fill="none"/><path d="M114 118L123 122.5L123 113.5Z" fill="#5d6d7e"/><text x="277" y="136" font-size="12.5" text-anchor="middle" font-weight="700" fill="#5d6d7e">CO₂</text><text x="132" y="136" font-size="12.5" text-anchor="middle" font-weight="700" fill="#5d6d7e">CO₂</text><path d="M6 214H434" stroke="#d5dde6" stroke-width="1"/><path d="M10 236L55 236" stroke="#2a6fdb" stroke-width="2.4" fill="none"/><path d="M64 236L55 231.5L55 240.5Z" fill="#2a6fdb"/><text x="72" y="241" font-size="13" fill="#2a6fdb">кислород идёт к клеткам</text><path d="M254 236L244 236" stroke="#5d6d7e" stroke-width="2.2" fill="none"/><path d="M236 236L244 240L244 232Z" fill="#5d6d7e"/><text x="262" y="241" font-size="13" fill="#5d6d7e">углекислый газ — обратно</text></svg>'
+  },
+  "plant-day-night": {
+    alt: "Два листа. Слева день, на свету: в листе идут и фотосинтез, и дыхание. Толстая стрелка углекислого газа входит в лист, толстая стрелка кислорода выходит. Подпись: дыхание идёт, но незаметно — фотосинтез его перекрывает. Справа ночь, в темноте: только дыхание — тонкая стрелка кислорода входит в лист, тонкая стрелка углекислого газа выходит. Подпись: фотосинтеза нет, видно одно дыхание.",
+    caption: "Растение дышит всегда. Днём дыхание незаметно: фотосинтез выделяет кислорода больше, чем дыхание тратит",
+    svg: '<svg viewBox="0 0 440 268" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif"><path d="M220 10V280" stroke="#d5dde6" stroke-width="1.5"/><circle cx="34" cy="30" r="13" fill="#ffd766" stroke="#c2620c" stroke-width="1.6"/><text x="56" y="35" font-size="14" font-weight="700" fill="#1d2a3a">днём, на свету</text><path d="M48 150C70 104 150 104 172 150C150 196 70 196 48 150Z" fill="#cfe8c0" stroke="#3e7a2e" stroke-width="2.2"/><path d="M14 104L48.3 120.4" stroke="#5d6d7e" stroke-width="4" fill="none"/><path d="M60 126L51.1 114.5L45.5 126.3Z" fill="#5d6d7e"/><text x="10" y="94" font-size="13" font-weight="700" fill="#5d6d7e">CO₂</text><path d="M162 126L196.3 109.6" stroke="#2a6fdb" stroke-width="4" fill="none"/><path d="M208 104L193.5 103.7L199.1 115.5Z" fill="#2a6fdb"/><text x="190" y="94" font-size="13" font-weight="700" fill="#2a6fdb">O₂</text><text x="110" y="240" font-size="13" text-anchor="middle" fill="#1d2a3a">дыхание идёт, но незаметно:</text><text x="110" y="257" font-size="13" text-anchor="middle" fill="#1d2a3a">фотосинтез его перекрывает</text><text x="110" y="147" font-size="12.5" text-anchor="middle" font-weight="700" fill="#2e5a22">фотосинтез</text><text x="110" y="163" font-size="12.5" text-anchor="middle" font-weight="700" fill="#2e5a22">и дыхание</text><circle cx="258" cy="30" r="13" fill="#9fb3c8" stroke="#5d6d7e" stroke-width="1.4"/><circle cx="265" cy="25" r="11" fill="#f7f9fc"/><text x="280" y="35" font-size="14" font-weight="700" fill="#1d2a3a">ночью, в темноте</text><path d="M268 150C290 104 370 104 392 150C370 196 290 196 268 150Z" fill="#cfe8c0" stroke="#3e7a2e" stroke-width="2.2"/><path d="M236 112L265.7 124.5" stroke="#2a6fdb" stroke-width="2" fill="none"/><path d="M274 128L267.5 120.4L264 128.7Z" fill="#2a6fdb"/><text x="232" y="102" font-size="13" font-weight="700" fill="#2a6fdb">O₂</text><path d="M386 128L415.7 115.5" stroke="#5d6d7e" stroke-width="2" fill="none"/><path d="M424 112L414 111.3L417.5 119.6Z" fill="#5d6d7e"/><text x="404" y="102" font-size="13" font-weight="700" fill="#5d6d7e">CO₂</text><text x="330" y="147" font-size="12.5" text-anchor="middle" font-weight="700" fill="#2e5a22">только</text><text x="330" y="163" font-size="12.5" text-anchor="middle" font-weight="700" fill="#2e5a22">дыхание</text><text x="330" y="240" font-size="13" text-anchor="middle" fill="#1d2a3a">фотосинтеза нет:</text><text x="330" y="257" font-size="13" text-anchor="middle" fill="#1d2a3a">видно одно дыхание</text></svg>'
   }
 };
 
@@ -13850,7 +13892,7 @@ const supportText = {
     "Угаданный ответ ещё не знание: проверьте по пояснению, почему он верен."
   ],
   fixStart: [
-    "Работа над ошибками. Верный ответ сейчас ещё не значит «усвоено». Настоящая проверка — завтра, в повторении.",
+    "Разбор ошибок. Верный ответ сейчас ещё не значит «усвоено». Настоящая проверка — завтра, в повторении.",
     "Эти вопросы вы только что разобрали. Объясните себе, почему верен именно этот ответ. В зачёт пойдёт завтрашнее повторение.",
     "Добираем ошибки. Сейчас важнее понять, в каком месте рассуждения была ошибка. Проверка будет в повторении."
   ],
@@ -13861,10 +13903,10 @@ const supportText = {
   ],
   newStart: [
     "В занятии появились новые вопросы и схемы. Отвечайте как в самом занятии: ответы идут в зачёт.",
-    "Новое в пройденном занятии: несколько вопросов по порядку. Остальное проходить заново не нужно."
+    "В пройденном занятии появились новые вопросы — они идут по порядку. Остальное проходить заново не нужно."
   ],
   echoStart: [
-    "Эхо занятия: идеи, которые в занятии получились, — часть в новых ситуациях. Отвечайте по памяти, пояснения — в итогах.",
+    "Проверка через паузу: идеи, которые в занятии получились, — часть в новых ситуациях. Отвечайте по памяти, пояснения — в итогах.",
     "Проверка через паузу. Отвечайте по памяти — так видно, что удержалось.",
     "Эти идеи вы уже разбирали. Проверим, держатся ли они без подсказок и в новой ситуации."
   ],
