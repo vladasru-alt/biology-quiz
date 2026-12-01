@@ -41,10 +41,11 @@ if (m) { const res = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<
 else if (!errs.length) errs.push('не удалось снять рамки подписей');
 if (png) { // по снимку на схему: <png без .png>-<ключ>.png, ширина 360 px как у телефона, масштаб 2
   const base = path.resolve(png).replace(/\.png$/, '');
+  fs.mkdirSync(path.dirname(base), { recursive: true });
   for (const [k, f] of Object.entries(FIGS)) {
     fs.writeFileSync(path.join(tmp, 's.html'), page(360, false, { [k]: f }));
     const [, w, h] = f.svg.match(/viewBox="0 0 (\d+) (\d+)/) || [0, 440, 300], H = Math.ceil(344 * h / w + 24 + 16 * Math.ceil(f.caption.length / 52) + 24);
-    try { execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--user-data-dir=' + path.join(tmp, 'prof2'), '--force-device-scale-factor=2', '--window-size=360,' + H, '--screenshot=' + base + '-' + k + '.png', 'file://' + path.join(tmp, 's.html')], { stdio: 'ignore', timeout: 60000 }); console.log('снимок:', base + '-' + k + '.png'); }
+    try { execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--user-data-dir=' + path.join(tmp, 'prof2'), '--force-device-scale-factor=2', '--window-size=360,' + H, '--screenshot=' + base + '-' + k + '.png', 'file://' + path.join(tmp, 's.html')], { stdio: 'ignore', timeout: 60000 }); if (!fs.existsSync(base + '-' + k + '.png')) throw new Error('Chrome не записал файл'); console.log('снимок:', base + '-' + k + '.png'); }
     catch (e) { warns.push(`${k}: снимок не снят: ` + e.message.split('\n')[0]); }
   }
 }
