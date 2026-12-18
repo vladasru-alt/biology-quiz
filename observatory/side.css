@@ -1,0 +1,39 @@
+/* Небольшой атлас прогулок и находок. */
+.side-route{display:grid;gap:10px;margin-top:15px}
+#sheet .side-card,#sheet .side-link{width:100%;background:linear-gradient(115deg,#382f46,#1b2038);border-color:#bc9064;justify-content:flex-start;text-align:left}
+#sheet .side-card{display:grid;grid-template-columns:26% 1fr auto;gap:10px;padding:6px 11px 6px 6px}
+.side-card img{width:100%;min-height:64px;height:100%;object-fit:cover;border-radius:9px}
+.side-card em{color:var(--mint);font-style:normal;font-variant-numeric:tabular-nums;font-size:14px}
+.side-card b{font:600 19px/1.1 Georgia,serif}
+#sheet :is(.side-link,.side-card) small{display:block;letter-spacing:0;text-transform:none;font:400 13px/1.22 system-ui;color:#e4dced;margin-top:4px}
+.side-islet{width:100%;display:block;border-radius:13px;border:1px solid #c4a574}
+.side-islet[data-phase="1"]{filter:brightness(1.24) saturate(1.2)}
+.side-islet[data-phase="2"]{filter:sepia(.34) saturate(1.8) hue-rotate(-30deg)}
+.side-islet[data-phase="3"]{filter:brightness(.82) hue-rotate(180deg)}
+@media(prefers-reduced-motion:no-preference){.side-islet{transition:filter .65s}}
+#sheet:has([data-wind-choice],[data-mv]) .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sheet:has([data-wind-choice],[data-mv]) .grid .action{min-width:0;line-height:1.22;min-height:46px;text-wrap:pretty;hyphens:auto}
+@media(max-width:400px){
+ #sheet:has([data-wind-choice],[data-mv]){padding:16px 15px max(18px,calc(var(--safeB) + 12px));font-size:15px}
+ #sheet:has([data-wind-choice],[data-mv]) h1{font-size:23px;margin:8px 32px 10px 0}
+ #sheet:has([data-wind-choice],[data-mv]) p{margin:8px 0;line-height:1.35}
+ #sheet:has([data-wind-choice],[data-mv])>.illustration{padding:3px;margin:6px 0}
+ .side-card b{font-size:17px}
+}
+@media(max-width:355px){
+ #sheet .side-card{gap:7px;padding-right:8px}
+ #sheet .side-card small{font-size:12px}
+ #sheet:has([data-wind-choice],[data-mv]) .grid .action{font-size:13px;padding:7px 4px}
+}
+.side-islet{height:auto;aspect-ratio:16/9}
+.side-time{border-left:3px solid var(--gold);padding-left:12px;font-size:15px;color:#ffe5b2;line-height:1.35}
+#sheet .feedback .zc-toast,#sheet>.zc-toast{position:static;transform:none;width:100%;max-width:100%;margin-top:10px;padding:6px 10px;box-shadow:none;animation:none}
+#sheet .feedback .zc-toast .zc-sprite{width:32px}
+#sheet:has([data-wind-choice],[data-mv]) .eyebrow{letter-spacing:.07em}
+@media(max-height:530px) and (orientation:landscape){
+ #dialog:has([data-islet]){width:min(880px,calc(100vw - 22px))}
+ #sheet:has([data-islet]){display:grid;grid-template-columns:46% 1fr;gap:9px 16px;padding:18px 24px;font-size:15px;align-content:start}
+ #sheet:has([data-islet])>*{grid-column:1;margin:0}
+ #sheet:has([data-islet]) .side-route{grid-area:1/2/8/3;margin-top:38px;align-self:start}
+ #sheet:has([data-islet]) h1{font-size:22px}
+}

@@ -5,11 +5,12 @@ function createProgress(onUpdate){
   const key='zero-garden.episode'+chapterId+suffix;
   const soundKey='zero-garden.audio'+suffix;
   const backupKey='zero-garden.backup'+(chapterId===1?'':chapterId)+suffix;
-  const prerequisites=story?story.needs:{
+  const base=story?story.needs:{
     letter:[],shelf:['letter'],tube:['shelf'],gas:['letter'],
     seeds:['letter'],bud:['seeds'],lens:['bud'],scope:['tube','gas','lens'],
     console:['scope'],pond:['scope'],tree:['console']
   };
+  const prerequisites={...base,side0:[],side1:['side0'],side2:['side1']};
   const stars=new Set(adventure.questions.map(q=>q.id));
   const fresh=()=>({room:'hall',done:{},history:[],stars:[],attempts:0,epoch:''});
   const record=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
@@ -33,8 +34,13 @@ function createProgress(onUpdate){
     s.history=ids.filter(k=>s.done[k]);
     s.stars=union([],list(old.stars)).filter(k=>stars.has(k));
     if(Number.isSafeInteger(old.attempts)&&old.attempts>=0)s.attempts=old.attempts;
-    if(typeof old.room==='string'&&Object.hasOwn(Rooms,old.room)&&s.done[firstStep]
-        &&(old.room!=='secret'||s.done[gateStep]))s.room=old.room;
+    const allowed=id=>typeof id==='string'&&Object.hasOwn(Rooms,id)&&id!=='annex'
+      &&s.done[firstStep]&&(id!=='secret'||s.done[gateStep]);
+    if(allowed(old.room))s.room=old.room;
+    if(old.room==='annex'&&Rooms.annex){
+      s.room='annex';
+      s.returnRoom=allowed(old.returnRoom)?old.returnRoom:'hall';
+    }
     return s;
   }
   function write(snapshot){
@@ -79,6 +85,7 @@ function createProgress(onUpdate){
   // а открытия объединяем только в пределах одного прохождения.
   function sync(action){
     if(action==='reset'){
+      delete state.returnRoom;
       Object.assign(state,fresh(),{epoch:Date.now()+'-'+Math.random()});
       if(persistent)write(state);
       return;
@@ -99,12 +106,23 @@ function createProgress(onUpdate){
     Object.assign(state.done,latest.done);
     state.attempts=Math.max(state.attempts,latest.attempts+(action==='miss'?1:0));
     if(action||history.length!==latest.history.length||found.length!==latest.stars.length){
-      write({...state,room:action==='travel'?state.room:latest.room});
+      const location=action==='travel'?state:latest;
+      write({...state,room:location.room,returnRoom:location.returnRoom});
     }
     if(changed)onUpdate(false);
   }
   addEventListener('storage',event=>{if(event.key===key)sync()});
   addEventListener('pageshow',event=>{if(event.persisted)sync()});
-  return {state,sound,saveSound,save:(action='progress')=>sync(action),
+  function sideCount(number){
+    let snapshot=state;
+    if(number!==chapterId){
+      try{snapshot=parse(localStorage.getItem('zero-garden.episode'+number+suffix))}
+      catch{return 0}
+    }
+    let count=0;
+    while(count<3&&snapshot?.done?.['side'+count]===true)count++;
+    return count
+  }
+  return {state,sideCount,sound,saveSound,save:(action='progress')=>sync(action),
     get recovered(){return recovered},get persistent(){return persistent}};
 }
