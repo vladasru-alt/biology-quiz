@@ -86,10 +86,3 @@ const Express={
  bars:['mill','loaf','wave','vat','oil','mixer'],
  stars:['Сухари в дорогу','Защита стенки','Где хранится желчь','Последний разрез','Вода в пути','Два рюкзака','Особые аминокислоты']
 };
-
-// Номер главы меняет содержание и ключ сохранения. Ссылки без номера открывают главу I.
-const chapterParam=new URLSearchParams(location.search).get('chapter');
-const chapterId=chapterParam==='3'?3:chapterParam==='2'?2:1;
-const DAY=chapterId===2,TRAIN=chapterId===3;
-const story=TRAIN?Express:DAY?Dawn:null;
-const firstStep=TRAIN?'ticket':DAY?'bird':'letter',gateStep=TRAIN?'route':DAY?'dial':'scope',lastStep=TRAIN?'wheel':DAY?'flower':'tree';

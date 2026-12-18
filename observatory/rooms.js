@@ -17,7 +17,8 @@ const Rooms = story?story.rooms:{
   ['tree','Древо света',240,119],['pond','Пруд',406,182]
  ]}
 };
-const Images=TRAIN?{hall:'img/station.webp',lab:'img/bakery.webp',garden:'img/buffet.webp',secret:'img/engine.webp'}:DAY?{hall:'img/dial.webp',lab:'img/prism.webp',garden:'img/spring.webp',secret:'img/summit.webp'}:{hall:'img/hall.webp',lab:'img/lab.webp',garden:'img/garden.webp',secret:'img/secret.webp'};
+const Images=TIDE?{hall:'img/pier.webp',lab:'img/grove.webp',garden:'img/lagoon.webp',secret:'img/beacon.webp'}:TRAIN?{hall:'img/station.webp',lab:'img/bakery.webp',garden:'img/buffet.webp',secret:'img/engine.webp'}:DAY?{hall:'img/dial.webp',lab:'img/prism.webp',garden:'img/spring.webp',secret:'img/summit.webp'}:{hall:'img/hall.webp',lab:'img/lab.webp',garden:'img/garden.webp',secret:'img/secret.webp'};
+const islandPanorama='img/haven.webp';
 const railPanorama='img/valley.webp';
 function makeWorld(interact,talk){
   const el=id=>document.getElementById(id), view=el('view'),world=el('world'), layer=el('actors').getContext('2d');
@@ -63,7 +64,7 @@ function makeWorld(interact,talk){
     important=point(target)?.[2]||0;lit=done[lastStep];position(offset);
     el('points').innerHTML=Rooms[room].points.map(([id,title,x,y])=>{
       const main=target===id,door=!!Rooms[id],seen=!!done[id]&&!door;
-      const kind=main?'star':seen?'check':door?(id==='lab'?'flask':id==='garden'?'leaf':'moon'):'star';
+      const kind=main?'star':seen?'check':door&&TIDE?(id==='lab'?'leaf':id==='garden'?'wave':'compass'):door?(id==='lab'?'flask':id==='garden'?'leaf':'moon'):'star';
       return `<button class="poi ${main?'active':seen?'done':''}" data-id="${id}" aria-label="${title}" style="left:${x/4.8}%;top:${y/2.7}%"><span class="tag">${title}</span><span class="mark">${icon(kind)}</span></button>`
     }).join('');
     el('points').querySelectorAll('button').forEach(b=>{b.onclick=()=>go(b.dataset.id);b.onfocus=()=>{if(b.matches(':focus-visible')){followed=false;pan=middle(point(b.dataset.id)[2])}}});
@@ -71,6 +72,7 @@ function makeWorld(interact,talk){
   function point(id){return Rooms[room].points.find(p=>p[0]===id)}
   function floor(x){
     x=Math.round(x);
+    if(TIDE)return room==='garden'?215:room==='lab'?222:230;
     if(TRAIN)return room==='garden'?220:229;
     if(DAY)return room==='secret'?211:room==='hall'?218:room==='lab'&&x>360?236:228;
     if(room==='lab')return x>365?215:x<70?201:186;
@@ -185,6 +187,22 @@ function makeWorld(interact,talk){
       layer.fillStyle=`rgba(255,218,126,${a*.22})`;layer.fillRect(u-1,v-1,3,3);
       layer.fillStyle=`rgba(255,249,206,${a})`;layer.fillRect(u,v,1,1);
     }
+    if(TIDE&&room==='hall'&&lit){
+      // После финала маяк остаётся видимым с берега, в том числе при повторном входе.
+      layer.save();layer.translate(240,44);
+      const shimmer=Math.cos(t*.9),side=shimmer<0?-1:1;
+      layer.scale(side*(.25+.75*Math.abs(shimmer)),1);
+      const beam=layer.createLinearGradient(0,0,195,0);
+      beam.addColorStop(0,'#fff2bddd');beam.addColorStop(1,'#ffdeb100');
+      layer.fillStyle=beam;layer.beginPath();layer.moveTo(0,-3);layer.lineTo(196,-26);layer.lineTo(196,34);layer.lineTo(0,3);layer.fill();
+      layer.restore()
+    }
+    if(TIDE&&lit&&(room==='hall'||room==='secret')){
+      const [x,y,r]=room==='hall'?[240,44,26]:[291,131,90];
+      const light=layer.createRadialGradient(x,y,2,x,y,r);
+      light.addColorStop(0,'#ffffd7');light.addColorStop(.34,'#ffe490ab');light.addColorStop(1,'#ffbd5a00');
+      layer.fillStyle=light;layer.fillRect(x-r,y-r,r*2,r*2)
+    }
     if(TRAIN&&room==='hall'&&!quiet){
       // Пар из трубы локомотива.
       layer.save();
@@ -212,7 +230,7 @@ function makeWorld(interact,talk){
         layer.restore();
       }
       for(let i=0;i<35;i++){
-        const a=i*2.4+t*.45,u=(story?point(lastStep)[2]:240)+Math.cos(a)*(53+32*Math.sin(i)),v=88+Math.sin(a)*(38+12*Math.cos(i*4));
+        const a=i*2.4+t*.45,u=(story?point(lastStep)[2]:240)+Math.cos(a)*(53+32*Math.sin(i)),v=(TIDE?129:88)+Math.sin(a)*(38+12*Math.cos(i*4));
         const r=1.8+Math.sin(t*3+i);
         layer.fillStyle='#fff7b6';layer.fillRect(u-r,v,2*r,1);layer.fillRect(u,v-r,1,2*r)
       }

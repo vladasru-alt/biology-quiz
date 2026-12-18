@@ -1,6 +1,9 @@
 // Векторные значки на панели путешественника
 window.icon = (id, size=26) => {
  const symbols={
+  beacon:'<path d="m8 25 2-13h8l2 13M5 25h18M9 12V6h10v6M7 12h14M8 6l6-4 6 4M2 7l4 1m16 0 4-1M9 19l10-4M9 23l10-4" fill="#286073"/><path d="M14 8v2" stroke="#fff3b0" stroke-width="3"/>',
+  compass:'<circle cx="14" cy="14" r="12" fill="#234862"/><path d="m7 21 4-10 10-4-4 10Z" fill="#bc6846"/><path d="m11 11 10-4-4 10Z" fill="#ffdb86"/>',
+  wave:'<path d="M2 19q3-4 6 0t6 0q3-4 6 0t6 0M2 24q3-4 6 0t6 0q3-4 6 0t6 0M3 14C11 12 12 2 18 3q8 0 7 8-1-5-5-3t2 7" stroke="#98ece7"/>',
   ticket:'<path d="M2 6h24v5a3 3 0 0 0 0 6v5H2v-5a3 3 0 0 0 0-6z" fill="#793d36"/><path d="M19 7v2m0 4v2m0 4v2M7 14h7m-4-3v6"/>',
   train:'<rect x="5" y="3" width="18" height="18" rx="5" fill="#1e5d59"/><path d="M6 12h16M14 4v8M8 21l-4 5m16-5 4 5M8 24h12M9 16h1m8 0h1"/>',
   flute:'<path d="M3 21 21 3l4 4L7 25z" fill="#99623d"/><path d="m5 19 4 4M18 6l4 4M11 17l1-1m2-2 1-1m2-2 1-1M7 4v7M4 8h6m12 9v7m-3-3h6"/>',

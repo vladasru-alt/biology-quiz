@@ -92,7 +92,7 @@
 
   function schedule() {
     const [pulse, octave, harp, level] = rooms[room];
-    const shift = TRAIN ? 2 : DAY ? 5 : 0;
+    const shift = TIDE ? -2 : TRAIN ? 2 : DAY ? 5 : 0;
     if (next < ctx.currentTime) next = ctx.currentTime + .02;
     while (next < ctx.currentTime + .15) {
       const bar = Math.floor(beat / 6), pos = beat % 6;
@@ -168,6 +168,9 @@
         rustle(t + .32, 990, .21, .26);
         tone(t + .34, 103, .11, .39, 'sine', 51);
         break;
+      case 'shell': chime([72,81,76,72],.38,.069,1.5);break;
+      case 'harbour': chime([60,67,72],.24,.078,2.3);break;
+      case 'echo1':case 'echo2':case 'echo3':chime([[72],[76],[81]][+effect.slice(-1)-1],.09,.061,.72);break;
       case 'bubble':
         for (const dt of [0, .075, .2, .23, .43]) {
           const f = 270 + Math.random() * 370;
@@ -195,7 +198,7 @@
     stopFlute();
     if(!enabled || !ctx || document.hidden)return;
     // Шесть тактов. Каждый можно услышать уже в момент открытия.
-    const score=TRAIN?[[74,78,81],[83,81,78],[76,79,83],[81,78,76],[74,78,81],[86,81,86]]:DAY?[[72,76,79],[77,81,84],[83,79,76],[74,77,81],[79,83,86],[84,79,84]]:[[74,77,81],[79,76,74],[72,74,77],[76,72,69],[70,74,79],[76,74,74]];
+    const score=TIDE?[[72,79,81],[79,76,74],[72,76,79],[77,81,84],[83,79,74],[76,79,84]]:TRAIN?[[74,78,81],[83,81,78],[76,79,83],[81,78,76],[74,78,81],[86,81,86]]:DAY?[[72,76,79],[77,81,84],[83,79,76],[74,77,81],[79,83,86],[84,79,84]]:[[74,77,81],[79,76,74],[72,74,77],[76,72,69],[70,74,79],[76,74,74]];
     const start=ctx.currentTime+.06;
     bars.forEach((bar,k)=>score[bar].forEach((note,i)=>{
       const t=start+k*1.15+i*.32,len=i===2?.6:.37,f=hz(note);

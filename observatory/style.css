@@ -179,12 +179,11 @@ b{color:#ffe0a4}
 /* Повернув телефон, можно видеть прибор и кнопки в одном окне. */
 @media (min-width:580px) and (max-height:530px) and (orientation:landscape){
  dialog:has(#sheet>.illustration){width:min(890px,calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 22px))}
- #sheet:has(>.illustration){display:grid;grid-template-columns:43% 1fr;grid-auto-rows:max-content;gap:7px 20px;align-content:center;align-content:safe center;padding:16px 23px 18px;font-size:15px;line-height:1.32}
+ #sheet:has(>.illustration){display:grid;grid-template-columns:43% 1fr;grid-auto-rows:max-content;gap:7px 20px;align-content:center;align-content:safe center;padding:16px 59px 18px 23px;font-size:15px;line-height:1.32}
  #sheet:has(>.illustration)>*{grid-column:2;margin:0}
  #sheet:has(>.illustration)>.eyebrow{grid-area:1/1}
  #sheet:has(>.illustration)>h1{grid-area:2/1;font-size:24px}
  #sheet:has(>.illustration)>.illustration{grid-area:3/1/15/2;align-self:start}
- #sheet:has(>.illustration)>:first-child+*+*:not(.illustration),#sheet>.illustration:nth-child(3)+*{margin-right:28px}
  #sheet:has(>.illustration) .feedback{padding:10px}
 }
 
@@ -251,8 +250,34 @@ b{color:#ffe0a4}
 @media(max-width:355px){.express .grid .action{font-size:13px}}
 
 @media (min-width:580px) and (max-width:670px) and (max-height:530px) and (orientation:landscape){
- #sheet:has(>.illustration){padding:12px 16px;gap:5px 12px;grid-template-columns:42% minmax(0,1fr);font-size:14px}
+ #sheet:has(>.illustration){padding:12px 56px 12px 16px;gap:5px 12px;grid-template-columns:42% minmax(0,1fr);font-size:14px}
  #sheet:has(>.illustration)>h1{font-size:21px;margin:0}
  #sheet:has(>.illustration) .grid{gap:5px}
  #sheet:has(>.illustration) .grid .action{font-size:13px;padding:7px 3px}
 }
+
+/* Остров тишины */
+.island #view:after{background:linear-gradient(#10122e91,transparent 26%,transparent 77%,#08172a99)}
+.island #emblem{color:#ffdd95}
+.island .active .mark:before{background:linear-gradient(135deg,#37728b,#17345c);box-shadow:0 0 0 2px #132e47,0 0 0 3px #93f9ec,0 0 18px 4px #76d9eb66}
+.island .two-glasses{display:flex;gap:12px;margin:15px 0}
+.glass{background:#151a34;flex:1;border:1px dashed #697189;color:#cbcce3;border-radius:14px;padding:13px;text-align:center;font-weight:600}
+.glass.found{background:#143e40;color:#90f2cc;border:1px solid}
+.glass:last-child.found{background:#233958;color:#99d7ff}
+.island .action.light-ray{color:#ffe1a9;border-color:#cb935c}
+.island .action.lymph{color:var(--mint);border-color:#68c3ad}
+.island .track{margin-bottom:15px}
+.island .coast{position:relative;isolation:isolate;overflow:hidden;margin-bottom:12px;border-radius:16px}
+.island .coast img{display:block;width:100%}
+.island .coast:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 77.1% 15.3%,#fffce8 0%,#ffeb949d 4%,transparent 16%);opacity:.62}
+@media(prefers-reduced-motion:no-preference){
+ .needles{animation:find-north 2.7s ease-in-out infinite}
+ .island .coast:after{animation:beacon-light 3s ease-in-out infinite}
+ @keyframes find-north{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(8deg)}}
+ @keyframes beacon-light{0%,100%{opacity:0}50%{opacity:.92}}
+}
+@media(max-width:390px){
+ .island #location strong{font-size:clamp(15px,4.6vw,18px)}
+ .island #location small{letter-spacing:.02em}
+}
+@media(max-width:355px){.island .grid .action{font-size:13px}}

@@ -12,7 +12,7 @@ const inlineImages=script=>script.replace(/'img\/([a-z]+\.webp)'/g,(_,file)=>{
 });
 const safeJson=o=>JSON.stringify(o).replaceAll('<','\\u003c');
 const page=read('index.html')
- .replace('<link href="style.css?v=4" rel="stylesheet">',()=>'<style>'+read('style.css')+'</style>')
+ .replace(/<link href="style[.]css[?]v=\d+" rel="stylesheet">/,()=>'<style>'+read('style.css')+'</style>')
  .replace(/<script src="([\w.-]+)(?:\?v=\d+)?"><\/script>/g,(_,file)=>{
    let script=read(file);
    if(file==='rooms.js')script=inlineImages(script);

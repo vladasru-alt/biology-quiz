@@ -2,23 +2,24 @@
 (() => {
 'use strict';
 const $=id=>document.getElementById(id), dlg=$('dialog'), sheet=$('sheet');
-const questions=TRAIN?RailBank:DAY?DawnBank:NightBank;
-const chapters=['Ферменты и дыхание',Dawn.title,Express.title];
-const chapterName=n=>'Глава '+['I','II','III'][n-1];
-const chapter=chapterName(chapterId),subject=TRAIN?'Пищеварение':DAY?'Фотосинтез':chapters[0];
+const {questions,subject}=adventure;
+const chapters=adventures.map(a=>a.title);
+const chapterName=n=>'Глава '+adventures[n-1].number;
+const chapter=chapterName(chapterId);
 if(story){
  document.title='Нулевой сад · '+story.title;
  $('game').setAttribute('aria-label',document.title+'. '+subject);
  document.body.classList.add('sunrise');
- if(TRAIN)document.body.classList.add('express')
+ if(TRAIN)document.body.classList.add('express');
+ if(TIDE)document.body.classList.add('island')
 }
 function switchChapter(n){
  const url=new URL(location.href);
  if(n===1)url.searchParams.delete('chapter');else url.searchParams.set('chapter',String(n));
  location.assign(url.href)
 }
-function otherChapters(){
- return chapters.map((title,i)=>i+1===chapterId?'':btn(chapterName(i+1)+' · '+title,()=>switchChapter(i+1),'chapter')).join('')
+function otherChapters(skip=0){
+ return chapters.map((title,i)=>i+1===chapterId||i+1===skip?'':btn(chapterName(i+1)+' · '+title,()=>switchChapter(i+1),'chapter')).join('')
 }
 const progress=createProgress(restarted=>{
  if(restarted){
@@ -81,7 +82,7 @@ const musical=()=>!!story||Cast.current()?.terms?.sign==='♪';
 const bars=story?story.bars:['shelf','tube','gas','seeds','lens','tree'];
 const earned=()=>bars.flatMap((v,i)=>d()[v]?[i]:[]);
 function refresh(){
- $('location').querySelector('small').textContent=story?(TRAIN?'III':'II')+' · '+story.title:musical()?Cast.current().title:'Нулевой сад';
+ $('location').querySelector('small').textContent=story?adventure.number+' · '+story.title:musical()?Cast.current().title:'Нулевой сад';
  $('stars').innerHTML=icon(musical()?'flute':'stars',24)+'<span>'+(musical()?'Флейта':'Звёзды')+'</span>';
  const [title,desc,art]=nextText();
  $('cat').setAttribute('aria-label',Cast.text('Поговорить с Фосфором'));
@@ -103,8 +104,8 @@ function notice(text){
 function close(){if(dlg.open)dlg.close()}
 function travel(room){
  close();world.cancel();
- if(!d()[firstStep]&&room!=='hall')return TRAIN?direct('Нужен билет','Крылатая касса на перроне ждёт пассажиров.'):DAY?direct('Заперто','Сначала подойди к медному стрижу слева от часов.'):direct('Сначала письмо','На столе в Звёздном зале светится конверт. Фосфор сидит на ключе и ждёт, когда ты его откроешь.');
- if(room==='secret'&&!d()[gateStep])return TRAIN?direct('Кабина заперта','Собери печати пекарни и буфета, а затем переведи стрелку на перроне.'):DAY?direct('Нет лестницы','Верни часам обе стрелки и реши задачу циферблата.'):direct('Скрытая дверь','За телескопом что-то есть. Сначала нужно восстановить прибор.');
+ if(!d()[firstStep]&&room!=='hall')return direct(...adventure.enter);
+ if(room==='secret'&&!d()[gateStep])return direct(...adventure.gate);
  const prev=s.room;
  s.room=room;world.change(room,undefined,prev);refresh();save('travel');Ambience.play('door')
 }
@@ -148,7 +149,7 @@ function reward(k,title,txt,visual='',sound='correct'){
  mark(k);Ambience.play(sound);
  const item=items.find(a=>a[0]===k);
  const report={gas:'after_t1-001',lens:'after_t1-019_ok',console:'after_t1-012_ok',shelf:'hub_lessonday'};
- show(title,()=>visual+p(txt)+speech(report[k])+scoreLine(k)+(item?feedback('В сумке · '+item[2],true):'')+group(main('Продолжить',close)), (k==='pond'||k==='pool'||k==='spyglass')?'Секретная находка':'Запись в дневнике','check')
+ show(title,()=>visual+p(txt)+speech(report[k])+scoreLine(k)+(item?feedback('В сумке · '+item[2],true):'')+group(main('Продолжить',close)), (k==='pond'||k==='pool'||k==='spyglass'||k==='shell')?'Секретная находка':'Запись в дневнике','check')
 }
 const mix=a=>{
  const b=a.slice();
@@ -362,12 +363,18 @@ function tree(){
   group(main('Отправить письмо в прошлое',()=>{mark('tree');Ambience.scene('dawn');Ambience.play('win');finale()})),'Древо света','stars'),'Древо света','stars')
 }
 function finale(){
+ if(TIDE)return show('Остров запел',()=>`<div class="coast"><img alt="Маяк зажёгся над бухтой, вдали по мосту идёт экспресс" src="${islandPanorama}"></div>`+
+   p('Через несколько недель Вега снова приехала на остров. У камышей мелькнула стайка рыб. С дуба донеслось короткое «ци-ци-фью». Компас сложил обе стрелки в одну и указал на дом.')+
+   quote('«Я скучал по этому пению. Очень. Но в пять утра я ещё не готов в этом признаться».')+
+   (d().shell?note('Среди голосов на записи слышен ещё один. На дне раковины кто-то выстукивает координаты подводной станции.'):'')+
+   feedback('Глава IV пройдена. Экология · 10 записей. Созвездие Маяка · '+stars()+' из 7.',true)+
+   group(main('Сыграть «Зов прилива»',musicBook),btn(stars()===7?'Открыть созвездие':'Собрать звёзды',starMap),btn('Посмотреть дневник',journal),btn('Остаться на острове',close),otherChapters()),'Конец четвёртой главы','beacon');
  if(TRAIN)return show('Выше облаков',()=>railView()+
    p('Под колёсами запели рельсы. За окном проплыла Часовая башня. Стриж сел на штурвал и выдал пассажирам завтрак. На блюдце лежала одна булочка на двоих.')+
    quote('«Поровну? Конечно. Тебе половина снаружи, мне половина внутри».')+
    (d().spyglass?note('Звёздный ус дрогнул и вывел на запотевшем стекле очертания незнакомого острова.'):'')+
    feedback('Глава III пройдена. Пищеварение · 10 записей. Созвездие Экспресса · '+stars()+' из 7.',true)+
-   group(main('Сыграть «Колёса в облаках»',musicBook),btn(stars()===7?'Открыть созвездие':'Собрать звёзды',starMap),btn('Посмотреть дневник',journal),btn('Остаться в игре',close),otherChapters()),'Конец третьей главы','train');
+   group(main('Глава IV · Остров тишины',()=>switchChapter(4)),btn('Сыграть «Колёса в облаках»',musicBook),btn(stars()===7?'Открыть созвездие':'Собрать звёзды',starMap),btn('Посмотреть дневник',journal),btn('Остаться в игре',close),otherChapters(4)),'Конец третьей главы','train');
  if(DAY)return show('06:13 · Первый луч',()=>`<img class="preview" alt="Солнечная терраса над облаками" src="${Images.secret}">`+
    p('Лепестки раскрылись. Стрелки сорвались с циферблата и стали крыльями стрижа. Он выбил клювом первую новую минуту и умчался в облака.')+
    quote('«Вега, я проследил за птицей. Она полетела в сторону завтрака».')+
@@ -421,15 +428,15 @@ function journal(){
 }
 function bag(){
  const found=items.filter(([id])=>d()[id]);
- show('Сумка Веги',()=>p(found.length?'Вега сама достанет нужный предмет у прибора.':TRAIN?'Сначала получи билет в крылатой кассе.':DAY?'Пока пусто. У часов ждёт медный стриж.':'Пока пусто. На столе лежит письмо.')+
+ show('Сумка Веги',()=>p(found.length?'Вега сама достанет нужный предмет у прибора.':adventure.empty)+
  found.map(([,im,name,info])=>`<div class="item">${icon(im,34)}<div><b>${name}</b>${p(info)}</div></div>`).join('')+
  group(main(nextText()[1],onward)), 'Находки','bag')
 }
 function map(){
- show(TRAIN?Express.title:'Обсерватория',()=>p(TRAIN?'Коснись места, чтобы перейти туда.':'Коснись комнаты, чтобы перейти туда.')+
+ show(TRAIN||TIDE?story.title:'Обсерватория',()=>p(TRAIN||TIDE?'Коснись места, чтобы перейти туда.':'Коснись комнаты, чтобы перейти туда.')+
  grid(Object.entries(Rooms).map(([id,r])=>{
    const lock=id==='secret'?!d()[gateStep]:id!=='hall'&&!d()[firstStep];
-   return btn(`<img alt="" src="${Images[id]}"><span>${lock?icon('lock',18):''}${id==='secret'&&lock?(TRAIN?'Кабина заперта':'Тайный проход'):r.name}</span>`,
+   return btn(`<img alt="" src="${Images[id]}"><span>${lock?icon('lock',18):''}${id==='secret'&&lock?(TIDE?'Маяк закрыт':TRAIN?'Кабина заперта':'Тайный проход'):r.name}</span>`,
     ()=>{if(id===s.room)close();else travel(id)},'room '+(s.room===id?'here':''))
  })) + entry('Ты здесь · '+Rooms[s.room].name,nextText()[1])+group(main('К заданию',onward),otherChapters()), 'Карта · '+chapter,'map')
 }
@@ -451,15 +458,18 @@ function stopPlayback(){
 }
 dlg.addEventListener('close',()=>{if(!dlg.open)stopPlayback()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPlayback()});
+function enableSound(){
+ if(!audio){audio=Ambience.enable(true);saveSound(audio);audioUI()}
+ return audio
+}
 function musicBook(){
  const terms=Cast.current()?.terms||{}, ids=earned();
  const all=ids.length===6;
- show(escaped(terms.book||'Книга мелодий'),()=>p(all?'Все такты собраны. На странице проступает название «'+(TRAIN?'Колёса в облаках':DAY?'Мелодия рассвета':escaped(terms.bookItem||'Мелодия'))+'».':'Верни флейте шесть тактов. За каждый опыт открывается часть мелодии.')+
+ show(escaped(terms.book||'Книга мелодий'),()=>p(all?'Все такты собраны. На странице проступает название «'+(adventure.tune||escaped(terms.bookItem||'Мелодия'))+'».':'Верни флейте шесть тактов. За каждый опыт открывается часть мелодии.')+
    '<div class="track">'+bars.map((id,i)=>'<span class="'+(d()[id]?'lit':'')+'">'+(d()[id]?'♪':i+1)+'</span>').join('')+'</div>'+
-   note(TRAIN?'Три такта в пекарне и три в вагоне-буфете.':DAY?'Три такта в Зале призм и три в Саду дождя.':'Три такта в лаборатории, два в оранжерее и один у древа света.')+
+   note(adventure.barsHint)+
    group(...(ids.length?[main('Сыграть на флейте',()=>{
-     if(!audio){audio=Ambience.enable(true);saveSound(audio);audioUI()}
-     if(!audio){$('playing').textContent='Звук недоступен в этом браузере.';return}
+     if(!enableSound()){$('playing').textContent='Звук недоступен в этом браузере.';return}
      stopPlayback();Ambience.flute(ids);$('playing').textContent='Играет флейта…';
      ids.forEach((i,n)=>{
        const chip=sheet.querySelectorAll('.track span')[i];
@@ -471,10 +481,10 @@ function musicBook(){
     '<p id="playing" class="score" role="status"></p>', 'Флейта · '+ids.length+' из 6','flute')
 }
 function starMap(){
- const pts=TRAIN?[[29,66],[29,21],[92,21],[92,44],[183,44],[183,21],[285,66]]:DAY?[[16,21],[84,33],[134,70],[164,35],[190,70],[237,33],[304,21]]:[[32,67],[61,23],[107,51],[160,36],[206,62],[256,25],[286,66]];
+ const pts=TIDE?[[25,60],[120,40],[150,15],[180,40],[276,60],[200,72],[106,72]]:TRAIN?[[29,66],[29,21],[92,21],[92,44],[183,44],[183,21],[285,66]]:DAY?[[16,21],[84,33],[134,70],[164,35],[190,70],[237,33],[304,21]]:[[32,67],[61,23],[107,51],[160,36],[206,62],[256,25],[286,66]];
  const line=pts.map(a=>a.join(',')).join(' ');
- show(TRAIN?'Созвездие Экспресса':DAY?'Созвездие Стрижа':'Созвездие Фосфора',()=>`<svg viewBox="0 0 320 89" width="100%" aria-hidden="true"><polyline fill="none" stroke="#9482ae" stroke-dasharray="4 4" points="${line}"/>${pts.map(([x,y],i)=>`<g transform="translate(${x},${y})"><circle r="13" fill="${hasStar(i)?'#c8884866':'#373555'}"/><path fill="${hasStar(i)?'#ffe394':'#85809d'}" d="M0-12 3-3 11 0 3 3 0 12-3 3-11 0-3-3Z"/></g>`).join('')}</svg>`+
-   (stars()===7?quote(TRAIN?'«Видишь огонёк над рельсами? Каждую ночь мы будем проезжать над чьей-то крышей».':DAY?'«Я узнал эти крылья. Теперь стриж найдёт дорогу даже ночью».':'«Официально заявляю, что это самое красивое созвездие на небе. И самое пушистое».'):p('Семь необязательных загадок из теста. Выбери любую, чтобы зажечь звезду.'))+
+ show(TIDE?'Созвездие Маяка':TRAIN?'Созвездие Экспресса':DAY?'Созвездие Стрижа':'Созвездие Фосфора',()=>`<svg viewBox="0 0 320 89" width="100%" aria-hidden="true"><polyline fill="none" stroke="#9482ae" stroke-dasharray="4 4" points="${line}"/>${pts.map(([x,y],i)=>`<g transform="translate(${x},${y})"><circle r="13" fill="${hasStar(i)?'#c8884866':'#373555'}"/><path fill="${hasStar(i)?'#ffe394':'#85809d'}" d="M0-12 3-3 11 0 3 3 0 12-3 3-11 0-3-3Z"/></g>`).join('')}</svg>`+
+   (stars()===7?quote(TIDE?'«На небе тоже есть маяк. Интересно, кому он показывает дорогу?»':TRAIN?'«Видишь огонёк над рельсами? Каждую ночь мы будем проезжать над чьей-то крышей».':DAY?'«Я узнал эти крылья. Теперь стриж найдёт дорогу даже ночью».':'«Официально заявляю, что это самое красивое созвездие на небе. И самое пушистое».'):p('Семь необязательных загадок из теста. Выбери любую, чтобы зажечь звезду.'))+
    group(...starNames.map((v,i)=>btn(icon(hasStar(i)?'check':'star',21)+v,()=>starQuestion(i),'row '+(hasStar(i)?'ok':'')))),'Зажжено '+stars()+' из 7','stars')
 }
 function starQuestion(i){
@@ -547,7 +557,7 @@ const handlers={map,bag,book:journal,stars:()=>musical()?musicBook():starMap,loc
 }};
 for(const [k,fn] of Object.entries(handlers))$(k).onclick=fn;
 for(const id of ['map','bag','book','stars','menu','close','left','right'])$(id).insertAdjacentHTML('afterbegin',icon(id,24));
-$('emblem').innerHTML=icon(TRAIN?'train':'moon',52);document.querySelector('.go').innerHTML=icon('right',20);
+$('emblem').innerHTML=icon(adventure.emblem,52);document.querySelector('.go').innerHTML=icon('right',20);
 sheet.addEventListener('click',e=>{
  const button=e.target.closest('[data-do]');
  if(!button||button.disabled)return;
@@ -562,8 +572,8 @@ if(audio){
  const resume=()=>{if(audio)audio=Ambience.enable(true);audioUI();removeEventListener('keydown',resume);removeEventListener('pointerdown',resume)};
  addEventListener('pointerdown',resume);addEventListener('keydown',resume)
 }
-const playScene=story&&(TRAIN?createRailway:createSunlight)({s,show,close,travel,mark,notice,catTalk,starMap,finale,
- btn,main,p,art,group,grid,feedback,quote,note,miss,pick,reward,direct,mix,sheet});
+const playScene=story&&adventure.play(withInstruments({s,show,close,travel,mark,notice,catTalk,starMap,finale,
+ btn,main,p,art,group,grid,feedback,quote,note,miss,pick,reward,direct,mix,sheet,enableSound}));
 world.change(s.room);if(d()[lastStep])Ambience.scene('dawn');audioUI();refresh();
 if(progress.recovered)notice(s.history.length||stars()?'Сохранение было повреждено. Доступные записи восстановлены.':'Сохранение повреждено. Начинаем главу заново.');
 })();

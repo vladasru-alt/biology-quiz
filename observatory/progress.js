@@ -10,7 +10,7 @@ function createProgress(onUpdate){
     seeds:['letter'],bud:['seeds'],lens:['bud'],scope:['tube','gas','lens'],
     console:['scope'],pond:['scope'],tree:['console']
   };
-  const stars=new Set((TRAIN?RailBank:DAY?DawnBank:NightBank).map(q=>q.id));
+  const stars=new Set(adventure.questions.map(q=>q.id));
   const fresh=()=>({room:'hall',done:{},history:[],stars:[],attempts:0,epoch:''});
   const record=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
   const list=x=>Array.isArray(x)?x:[];

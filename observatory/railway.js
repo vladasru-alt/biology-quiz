@@ -17,29 +17,9 @@ function railView(){
  ${repeat(4,i=>`<circle class="puff" style="animation-delay:-${i*.46}s" cx="229" cy="27" r="6" fill="#fffada" stroke="none"/>`)}</g></g></svg></div>`
 }
 function createRailway({s,show,close,travel,mark,catTalk,starMap,finale,
- btn,main,p,art,group,grid,feedback,quote,note,miss,pick,reward,direct,mix,sheet}){
+ btn,main,p,art,group,grid,feedback,quote,note,miss,pick,reward,direct,mix,sheet,pic,text,repeat,dot,option,confirm,panel,touch}){
  const mint='#88ead2',gold='#ffce78',cream='#fff1cf',coral='#ff998e',blue='#94caff';
- const pic=(alt,inner,h=132)=>art(`<svg viewBox="0 0 336 ${h}" role="img" aria-label="${alt}" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`);
- const text=(x,y,label,c=cream,size=15)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-size="${size}" font-family="Arial,sans-serif" font-weight="bold">${label}</text>`;
- const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
- const dot=(x,y,r,c,stroke=cream)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${stroke}" stroke-width="1.8" fill="${c}"/>`;
- const option=(label,fn,on)=>btn(label,fn,on?'selected':'','aria-pressed="'+on+'"');
- const confirm=(label,fn,ready)=>group(btn(label,fn,'primary',ready?'':'disabled'));
  const asBook=id=>Express.notes[id][1];
- function panel(title,content,caption,symbol,keep=false){
-   const top=sheet.scrollTop;
-   show(title,content,caption,symbol);
-   if(keep)sheet.scrollTop=top
- }
- // Схемы дублируют кнопки. Координаты учитывают масштаб и поворот экрана.
- function touch(f){
-   const svg=sheet.querySelector('.illustration svg');
-   svg.classList.add('interactive');
-   svg.onclick=e=>{
-    const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-    f(point.x,point.y)
-   }
- }
  function stub(extra){
    const stamp=(id,label)=>`<span class="${(s.done[id]||extra===id)?'stamped':''}">${(s.done[id]||extra===id)?'✓ ':''}${label}</span>`;
    return `<div class="rail-ticket"><div>НУЛЕВОЙ САД　 ✦　 06:13</div><strong>Облачный экспресс</strong><div class="stamps">${stamp('wave','Пекарня')}${stamp('mixer','Буфет')}</div></div>`
