@@ -2,15 +2,15 @@
 function createProgress(onUpdate){
   'use strict';
   const suffix='.v1'+(window.EpisodePack?'.personal':'');
-  const key='zero-garden.episode1'+suffix;
+  const key='zero-garden.episode'+(DAY?2:1)+suffix;
   const soundKey='zero-garden.audio'+suffix;
-  const backupKey='zero-garden.backup'+suffix;
-  const prerequisites={
+  const backupKey='zero-garden.backup'+(DAY?'2':'')+suffix;
+  const prerequisites=DAY?Dawn.needs:{
     letter:[],shelf:['letter'],tube:['shelf'],gas:['letter'],
     seeds:['letter'],bud:['seeds'],lens:['bud'],scope:['tube','gas','lens'],
     console:['scope'],pond:['scope'],tree:['console']
   };
-  const stars=new Set(NightBank.map(q=>q.id));
+  const stars=new Set((DAY?DawnBank:NightBank).map(q=>q.id));
   const fresh=()=>({room:'hall',done:{},history:[],stars:[],attempts:0,epoch:''});
   const record=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
   const list=x=>Array.isArray(x)?x:[];
@@ -33,8 +33,8 @@ function createProgress(onUpdate){
     s.history=ids.filter(k=>s.done[k]);
     s.stars=union([],list(old.stars)).filter(k=>stars.has(k));
     if(Number.isSafeInteger(old.attempts)&&old.attempts>=0)s.attempts=old.attempts;
-    if(typeof old.room==='string'&&Object.hasOwn(Rooms,old.room)&&s.done.letter
-        &&(old.room!=='secret'||s.done.scope))s.room=old.room;
+    if(typeof old.room==='string'&&Object.hasOwn(Rooms,old.room)&&s.done[firstStep]
+        &&(old.room!=='secret'||s.done[gateStep]))s.room=old.room;
     return s;
   }
   function write(snapshot){

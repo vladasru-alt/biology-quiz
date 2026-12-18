@@ -1,5 +1,5 @@
 // Координаты в мире 480 × 270. На узком экране камера следует за Вегой.
-const Rooms = {
+const Rooms = DAY?Dawn.rooms:{
  hall: {name:'Звёздный зал', sym:'telescope', points:[
   ['lab','Лаборатория',48,128],['letter','Письмо',126,146],
   ['scope','Телескоп',242,105],['chair','Кресло',339,154],['garden','Оранжерея',431,135]
@@ -17,13 +17,13 @@ const Rooms = {
   ['tree','Древо света',240,119],['pond','Пруд',406,182]
  ]}
 };
-const Images={hall:'img/hall.webp',lab:'img/lab.webp',garden:'img/garden.webp',secret:'img/secret.webp'};
+const Images=DAY?{hall:'img/dial.webp',lab:'img/prism.webp',garden:'img/spring.webp',secret:'img/summit.webp'}:{hall:'img/hall.webp',lab:'img/lab.webp',garden:'img/garden.webp',secret:'img/secret.webp'};
 function makeWorld(interact,talk){
   const el=id=>document.getElementById(id), view=el('view'),world=el('world'), layer=el('actors').getContext('2d');
   const min=Math.min,max=Math.max,clamp=(v,l,r)=>max(l,min(r,v));
   const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let initial=true,important=0,lit=false;
-  let room, scale, offset=0, range=0, followed=true, dest=null, pan=null, drag=null, reduced=quiet;
+  let room='hall', scale, offset=0, range=0, followed=true, dest=null, pan=null, drag=null, reduced=quiet;
   const hero={x:212,y:222,d:'front'},cat={x:246,y:223,d:'front'};
   const pressed=new Set(),keys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD'];
   function position(px){
@@ -46,7 +46,7 @@ function makeWorld(interact,talk){
     scale=ww/480;range=ww-w;
     position(middle(initial?opening():hero.x));pan=null;
   }
-  function opening(){return Math.min(240,180+Math.max(0,view.clientWidth/scale-180)*.32)}
+  function opening(){if(DAY)return Math.min(240,point('bird')[2]+view.clientWidth/scale*.23);return Math.min(240,180+Math.max(0,view.clientWidth/scale-180)*.32)}
   function change(name,focus,from){
     room=name;initial=room==='hall'&&!from;
     el('place').src=Images[room];
@@ -59,7 +59,7 @@ function makeWorld(interact,talk){
     if(!quiet&&from)world.animate([{opacity:.25},{opacity:1}],{duration:350});
   }
   function drawPoints(target,done){
-    important=point(target)?.[2]||0;lit=done.tree;position(offset);
+    important=point(target)?.[2]||0;lit=done[lastStep];position(offset);
     el('points').innerHTML=Rooms[room].points.map(([id,title,x,y])=>{
       const main=target===id,door=!!Rooms[id],seen=!!done[id]&&!door;
       const kind=main?'star':seen?'check':door?(id==='lab'?'flask':id==='garden'?'leaf':'moon'):'star';
@@ -70,6 +70,7 @@ function makeWorld(interact,talk){
   function point(id){return Rooms[room].points.find(p=>p[0]===id)}
   function floor(x){
     x=Math.round(x);
+    if(DAY)return room==='secret'?211:room==='hall'?218:room==='lab'&&x>360?236:228;
     if(room==='lab')return x>365?215:x<70?201:186;
     if(room==='garden')return x>370?230:x<78?216:202;
     if(room==='secret')return x>330||x<150?222:205;
@@ -183,8 +184,23 @@ function makeWorld(interact,talk){
       layer.fillStyle=`rgba(255,249,206,${a})`;layer.fillRect(u,v,1,1);
     }
     if(room==='secret'&&lit){
+      if(DAY){
+        layer.save();
+        layer.translate(323,99);
+        const glow=layer.createRadialGradient(0,0,6,0,0,49);
+        glow.addColorStop(0,'#fffdb5');glow.addColorStop(1,'#ffba3700');
+        layer.fillStyle=glow;layer.fillRect(-49,-49,98,98);
+        for(let j=0;j<12;j++){
+          layer.rotate(Math.PI/6);
+          layer.beginPath();
+          layer.ellipse(0,-10,3.6,9+Math.cos(2*t+j)*.7,0,0,2*Math.PI);
+          layer.fillStyle=j%2?'#ffb944':'#ffeb7a';layer.fill();
+        }
+        layer.beginPath();layer.arc(0,0,6,0,Math.PI*2);layer.fillStyle='#a3481f';layer.fill();
+        layer.restore();
+      }
       for(let i=0;i<35;i++){
-        const a=i*2.4+t*.45,u=240+Math.cos(a)*(53+32*Math.sin(i)),v=88+Math.sin(a)*(38+12*Math.cos(i*4));
+        const a=i*2.4+t*.45,u=(DAY?point('flower')[2]:240)+Math.cos(a)*(53+32*Math.sin(i)),v=88+Math.sin(a)*(38+12*Math.cos(i*4));
         const r=1.8+Math.sin(t*3+i);
         layer.fillStyle='#fff7b6';layer.fillRect(u-r,v,2*r,1);layer.fillRect(u,v-r,1,2*r)
       }

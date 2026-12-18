@@ -187,3 +187,36 @@ b{color:#ffe0a4}
  #sheet:has(>.illustration)>:first-child+*+*:not(.illustration),#sheet>.illustration:nth-child(3)+*{margin-right:28px}
  #sheet:has(>.illustration) .feedback{padding:10px}
 }
+
+/* Глава II. Плитки формулы и регуляторы работают касанием и с клавиатуры. */
+.action.chapter{border-color:#b08757;color:var(--gold)}
+.sunrise #view:after{background:linear-gradient(180deg,#130e25ab,transparent 26%,transparent 76%,#101226a8)}
+.sunrise #location{background:linear-gradient(90deg,#0a0c20ee,#141329b0 80%,transparent)}
+.sunrise #location small{letter-spacing:.07em}
+.sunrise .active .mark:before{background:linear-gradient(130deg,#2d8a75,#144243);border-color:#fff5cd;box-shadow:0 0 0 2px #164348,0 0 0 3px #f9d681}
+.sunrise .grid .action{min-width:0;min-height:46px;gap:6px}
+.sunrise .four{grid-template-columns:repeat(4,1fr)}
+.sunrise .five{grid-template-columns:repeat(5,1fr)}
+.ray{width:10px;height:10px;flex:none;border-radius:50%;box-shadow:0 0 7px #e2f5ff55}
+.reg{display:grid;grid-template-columns:50px 1fr 50px;align-items:center;text-align:center;background:#11152c;border-radius:14px;color:var(--gold);margin:7px 0}
+.reg button.action{min-height:46px;font:600 22px/1 Arial;padding:8px}
+.sun-eq{display:grid;grid-template-columns:1fr 20px 1fr;align-items:center;text-align:center;gap:5px;margin:9px 0 16px;color:var(--gold)}
+.sun-eq em{grid-column:1/-1;font-weight:600}
+.sun-eq .slot{padding:6px 4px;background:#163743;color:#aaffdf;border-color:#51ad99}
+.sun-eq .slot:disabled{border-style:dashed}
+@keyframes unfold{from{transform:scaleY(.18)}to{transform:scaleY(1)}}
+.petal{animation:unfold 1.2s ease-out both}
+@media (max-width:360px){.sunrise .trio .action{font-size:13px}.sunrise #location small{font-size:8px}}
+
+
+.illustration svg.interactive{cursor:pointer;touch-action:manipulation}
+@media (min-width:590px) and (max-height:530px) and (orientation:landscape){
+ dialog:has(.sun-eq){width:min(890px,calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 22px))}
+ #sheet:has(.sun-eq){display:grid;grid-template-columns:1fr 1.1fr;gap:7px 20px;align-content:safe center;font-size:15px;line-height:1.3;padding:14px 22px}
+ #sheet:has(.sun-eq)>*{margin:0;grid-column:1}
+ #sheet:has(.sun-eq) h1{font-size:23px}
+ #sheet:has(.sun-eq) .dial-keys{grid-area:1/2/5/3;align-self:center;padding-top:27px}
+ .dial-keys .grid,.dial-keys .buttons{margin:0}
+ .dial-keys .feedback{padding:7px;margin:7px 0}
+ .dial-keys .buttons{margin-top:9px}
+}

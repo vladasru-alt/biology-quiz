@@ -92,24 +92,25 @@
 
   function schedule() {
     const [pulse, octave, harp, level] = rooms[room];
+    const shift = DAY ? 5 : 0;
     if (next < ctx.currentTime) next = ctx.currentTime + .02;
     while (next < ctx.currentTime + .15) {
       const bar = Math.floor(beat / 6), pos = beat % 6;
       const chord = chords[bar % 8];
       if (!pos) {
         chord.forEach((key, i) => {
-          const f = hz(key);
+          const f = hz(key+shift);
           tone(next, f, i ? .017 : .035, 10 * pulse, 'sine', 0, .46, 4 * pulse);
           tone(next, f * 1.004, .009, 10 * pulse, 'triangle', 0, .7, 3 * pulse);
         });
       }
       if (harp[pos]) {
         const key = chord[harp[pos]] + (room === 'lab' ? 12 : 0);
-        bell(next + .02, key, .017, 1.65);
+        bell(next + .02, key+shift, .017, 1.65);
       }
       // После двух фраз — восемь тактов без солиста.
       const note = melody[bar % 24]?.[pos];
-      if (note) bell(next, note + octave, level, 2.85);
+      if (note) bell(next, note + octave+shift, level, 2.85);
       beat++;
       next += pulse;
     }
@@ -194,7 +195,7 @@
     stopFlute();
     if(!enabled || !ctx || document.hidden)return;
     // Шесть тактов. Каждый можно услышать уже в момент открытия.
-    const score=[[74,77,81],[79,76,74],[72,74,77],[76,72,69],[70,74,79],[76,74,74]];
+    const score=DAY?[[72,76,79],[77,81,84],[83,79,76],[74,77,81],[79,83,86],[84,79,84]]:[[74,77,81],[79,76,74],[72,74,77],[76,72,69],[70,74,79],[76,74,74]];
     const start=ctx.currentTime+.06;
     bars.forEach((bar,k)=>score[bar].forEach((note,i)=>{
       const t=start+k*1.15+i*.32,len=i===2?.6:.37,f=hz(note);
