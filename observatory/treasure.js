@@ -36,6 +36,9 @@ window.Trove=(()=>{
     const stages=pets.map(i=>i<4&&!finished[i]?-1:number(list(x.pets)[i],3,i<4?0:-1));
     const correct=number(x.correct);
     return {
+      // Сохраняем метку, даже если между переносом и очисткой гостя был ещё один ответ.
+      ...(typeof x.guestBatch==='string'?{guestBatch:x.guestBatch}:{}),
+      bag:[...new Set(list(x.bag).filter(id=>typeof id==='string'&&/^[1-4][.][a-z0-9]{1,32}$/.test(id)))],
       dust:number(x.dust),crystals:number(x.crystals),correct,streak:number(x.streak,correct),
       companion:index(x.companion,16)&&stages[x.companion]>0?x.companion:-1,
       placed:[...new Set(list(x.placed).filter(i=>index(i,12)&&built[i]))].slice(-3),
@@ -45,6 +48,30 @@ window.Trove=(()=>{
       sinceEgg:number(x.sinceEgg,12),sincePart:number(x.sincePart,4),
       paid:question(x.paid),paidAt:number(x.paidAt,Number.MAX_SAFE_INTEGER),payments:recentPayments(x),persistent
     };
+  }
+  // Объединяем снимки, не выдавая награды заново через answer/finish.
+  function mergeGuest(profile,guest,batch){
+    const a=normalize(profile,true),b=normalize(guest,true);
+    if(batch&&a.guestBatch===batch)return profile;
+    const payments=new Map(a.payments);
+    for(const [id,time] of b.payments)payments.set(id,Math.max(time,payments.get(id)||0));
+    if(payments.size>historyLimit)throw Error('Не помещается список выданных наград');
+    const last=a.paidAt>=b.paidAt?a:b;
+    const union=field=>a[field].map((v,i)=>v||b[field][i]);
+    const sum=field=>a[field].map((v,i)=>v+b[field][i]);
+    const higher=field=>Math.max(a[field],b[field]);
+    const joined=normalize({
+      dust:a.dust+b.dust,crystals:a.crystals+b.crystals,correct:a.correct+b.correct,
+      streak:higher('streak'),sinceEgg:higher('sinceEgg'),sincePart:higher('sincePart'),
+      pets:a.pets.map((v,i)=>Math.max(v,b.pets[i])),
+      companion:a.companion>=0?a.companion:b.companion,
+      placed:[...new Set([...a.placed,...b.placed])].slice(0,3),
+      bag:[...a.bag,...b.bag],built:union('built'),parts:sum('parts'),charges:sum('charges'),
+      finished:union('finished'),stars:union('stars'),relics:union('relics'),crown:a.crown||b.crown,
+      paid:last.paid,paidAt:last.paidAt,payments:[...payments],guestBatch:batch
+    },true);
+    delete joined.persistent;
+    return joined;
   }
   function state(name=user()){
     const key=prefix+(typeof name==='string'?name:'');
@@ -71,6 +98,14 @@ window.Trove=(()=>{
     }catch{}
     memory.set(key,s);
     return true;
+  }
+  // В профиле храним только найденные предметы. Они не открывают двери и не меняют сюжет.
+  function collect(ids,name=user()){
+    return change(name,s=>{
+      const old=s.bag.length;
+      s.bag=[...new Set([...s.bag,...ids])];
+      return s.bag.length!==old;
+    });
   }
   const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
   function roll(s,delayed){
@@ -191,5 +226,5 @@ window.Trove=(()=>{
     else s.placed=s.placed.concat(i).slice(-3);
     return true;
   });
-  return Object.freeze({user,state,cost,need,answer,finish,seven,forge,build,hatch,feed,equip,use,relic,crown,place});
+  return Object.freeze({user,state,mergeGuest,collect,cost,need,answer,finish,seven,forge,build,hatch,feed,equip,use,relic,crown,place});
 })();

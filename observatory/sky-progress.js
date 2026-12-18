@@ -121,5 +121,11 @@ window.SkyProgress=(()=>{
     const day=current(),entry=load(key,day);
     if(entry.persistent&&entry.date===day.key&&JSON.stringify(entry.data)!==entry.raw)save(key,entry)
   });
-  return Object.freeze({daily,state,answer})
+  function mergeGuest(profile,guest){
+    const day=current();
+    // Без банка combine не может отличить старую звезду от неизвестной.
+    if(day.groups.some(ids=>ids.length!==7)||day.ids.length!==size)throw Error('Недоступен банк Атласа');
+    return combine(day,profile,guest)
+  }
+  return Object.freeze({daily,state,answer,mergeGuest})
 })();

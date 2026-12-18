@@ -4,6 +4,38 @@
  const T=window.Trove, data=window.GardenCollection;
  if(!T||!data)return;
  const {pets,artifacts,relics,numbers,chapters,memories}=data;
+ // До появления личной сумки история глав была общей. Снимаем её один раз,
+ // до выбора имени в тренажёре. Новые находки добавляются в момент получения.
+ function importBag(){
+   const stamp='zero-garden.claim.bag.v1'+(window.EpisodePack?'.personal':'');
+   try{
+     if(localStorage.getItem(stamp))return;
+     const ids=[];
+     data.bag.forEach((items,i)=>{
+       const key='zero-garden.episode'+(i+1)+'.v1'+(window.EpisodePack?'.personal':'');
+       const raw=localStorage.getItem(key);
+       if(!raw)return;
+       let episode;
+       try{episode=JSON.parse(raw)}catch{return}
+       for(const id of Object.keys(items)){
+         if(episode?.done?.[id]===true)ids.push((i+1)+'.'+id);
+       }
+     });
+     if(ids.length){
+       const name=localStorage.getItem('bio_current_user')||'';
+       const raw=localStorage.getItem('zero-garden.trove.v1:'+name);
+       if(raw!==null){
+         const saved=JSON.parse(raw);
+         if(!saved||typeof saved!=='object'||Array.isArray(saved))return;
+       }
+       T.collect(ids,name);
+       const saved=T.state(name);
+       if(!saved.persistent||!ids.every(id=>saved.bag.includes(id)))return;
+     }
+     localStorage.setItem(stamp,'1');
+   }catch{}
+ }
+ importBag();
  const base=document.currentScript.src||location.href;
  const game=document.getElementById('world');
  const pictures=['img/beasts0.webp','img/beasts1.webp','img/beasts2.webp','img/beasts3.webp',
@@ -140,7 +172,18 @@
        const k=['animals','items','legends'][j];
        return button(k,icon(k)+`<b>${v}/${[16,12,4][j]}</b>${tabs[k]}`,'stat')
      }).join('')}</div>`+
-     copy(!name?'Сейчас ты играешь как гость. Чтобы собирать вместе с тренажёром, выбери там профиль. У гостя отдельная коллекция.':'Находки из игры и тренажёра хранятся вместе в этом браузере.')+link
+     (s.bag.length?row(chest(1),'Сумка Веги','Находки из глав и прогулок · '+s.bag.length,'bag'):'')+
+     copy(!name?'Сейчас ты играешь как гость. Войди в тренажёр в этом браузере, и находки со звёздами перейдут в твой профиль.':'Находки из игры и тренажёра хранятся вместе в этом браузере.')+link
+ }
+ function bag(s){
+   const groups=data.bag.map((items,i)=>{
+     const found=Object.keys(items).filter(id=>s.bag.includes((i+1)+'.'+id));
+     if(!found.length)return '';
+     return '<section class="zc-sub"><b>'+numbers[i]+' · '+chapters[i]+'</b>'+
+       copy(found.map(id=>items[id]).join(' · '))+'</section>'
+   });
+   return title('Кабинет коллекций','Сумка Веги')+
+     copy('Здесь остаются твои находки, даже если начать главу заново.')+groups.join('')
  }
  function grid(cells){return '<div class="zc-grid">'+cells.join('')+'</div>'}
  function tile(k,i,pic,label,sub,off=false){
@@ -245,11 +288,11 @@
     ['Сундуки за серию','После 3, 5 и 10 верных ответов подряд сундуки сами откроются. Внутри фрагмент и ещё 2, 4 или 8 ✧. После десятого начинается новый круг. Ошибка прерывает серию, но добыча остаётся.'],
     ['Существа','Первый верный ответ даёт яйцо и фрагмент линзы. Затем не реже чем за 12 верных ответов найдётся новое яйцо, пока не соберёшь все 12 обычных видов. Ещё четыре редких вида живут в финалах игры. Кормление стоит кристалл или 5 ✧.'],
     ['Мастерская','Фрагмент найдётся максимум за 4 верных ответа, пока остались свободные ячейки. За дубликат получишь 5 ✧. Создать нужный фрагмент можно за 10 ✧.'],
-    ['Сохранения','Выбери профиль в тренажёре и играй в этом же браузере. Гостевые находки хранятся отдельно. Очистка данных сайта удалит коллекцию.']
+    ['Сохранения','При входе в тренажёр гостевые находки добавятся в выбранный профиль в этом браузере. Очистка данных сайта удалит коллекцию.']
    ].map(([h,t])=>'<div class="zc-sub"><b>'+h+'</b>'+copy(t)+'</div>').join('')+act('home','В кабинет')
  }
- const views={home,animals,items,legends,pet,artifact,relic,guide,secret};
- const parent={pet:'animals',artifact:'items',relic:'legends',secret:'legends',guide:'home'};
+ const views={home,bag,animals,items,legends,pet,artifact,relic,guide,secret};
+ const parent={bag:'home',pet:'animals',artifact:'items',relic:'legends',secret:'legends',guide:'home'};
  function render(reset=true){
    const s=T.state(name);
    const tab=parent[page]||page;

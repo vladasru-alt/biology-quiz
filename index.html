@@ -72,7 +72,9 @@
   .garden-actions>*:hover,.garden-route[href]:hover{filter:brightness(1.12)}
   #gardenLink{padding-right:65px}
   #gardenLink:after{content:"›";position:absolute;right:18px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:#121e37d9;color:#ffdf9f;font-size:25px;text-align:center}
-  #gardenLogin{margin-top:16px;font-size:14px;color:#bbcee0}
+  #gardenLogin{margin-top:8px;font-size:14px;color:#bbcee0}
+  #menuNote button{display:block;min-height:44px;padding:0 4px 0 0;border:0;background:none;font:inherit;font-weight:650;color:#ffda94;cursor:pointer;text-align:left}
+  #guestNotice{margin:12px 0;font-size:14px;color:#ffe1ac;line-height:1.4}
   #gardenLoginBack{display:flex;align-items:center;justify-content:center;min-height:44px;color:#ffda94}
   #gardenResult{color:#ffda94;background:#192b43;border:1px solid #ab8b58;text-decoration:none;margin-top:15px}
   @media(max-width:510px){.garden-actions>*{flex:auto}.garden-route{padding:14px}.garden-actions{margin-top:12px}}
@@ -416,10 +418,10 @@
     <div class="lc">
       <h2 id="loginTitle">Вход в личный кабинет</h2>
       <p id="loginHelp">Введите имя — история ответов будет храниться на этом устройстве. По ней вы увидите свои ошибки и сможете их проработать. Резервную копию можно сохранить в личном кабинете.</p>
+      <p id="guestNotice" hidden>Гостевые находки и звёзды перейдут в профиль, который вы выберете сейчас.</p>
       <input aria-label="Ваше имя" id="loginInput" type="text" placeholder="Ваше имя" maxlength="24" autocomplete="off">
       <button class="cta" id="loginBtn" style="margin-top:16px">Войти →</button>
       <div id="gardenLogin" hidden>
-        После входа игра и тренажёр пополняют одну коллекцию в этом браузере. Находки гостя хранятся отдельно.
         <a id="gardenLoginBack">← Вернуться в игру</a>
       </div>
     </div>
@@ -427,7 +429,7 @@
 
   <!-- Chapter selection -->
   <section id="menu">
-    <div class="support" id="menuNote"></div>
+    <div class="support" id="menuNote" role="status"></div>
     <!-- стартовая страница: сверху план на сегодня, ниже — режимы на выбор, внизу — игра -->
     <div id="hubView">
       <section class="garden-route" id="gardenPanel" aria-labelledby="gardenSubject" hidden>
@@ -599,9 +601,12 @@
 
 <script src="quiz-data.js"></script>
 <script src="stats.js"></script>
-<script src="observatory/treasure.js?v=1"></script>
-<script src="observatory/collection-data.js?v=1"></script>
-<script src="observatory/cabinet.js?v=2"></script>
+<script src="observatory/treasure.js?v=2"></script>
+<script src="observatory/collection-data.js?v=2"></script>
+<script src="observatory/cabinet.js?v=3"></script>
+<script src="observatory/sky-bank.js?v=1"></script>
+<script src="observatory/sky-progress.js?v=2"></script>
+<script src="observatory/guest.js?v=1"></script>
 <script src="game.js"></script>
 <script>
 (function(){
@@ -626,11 +631,11 @@
     const btn=$('cabinetBtn');
     try{
       if(!user||!window.Cabinet||!window.Trove){btn.hidden=true;return;}
-      const {pets,built,relics}=window.Trove.state(user.name);
+      const {pets,built,relics,bag}=window.Trove.state(user.name);
       const n=pets.filter(x=>x>=0).length, a=built.filter(Boolean).length, r=relics.filter(Boolean).length;
       $('cabinetCount').textContent=n+a+r
         ?'Существа '+n+'/'+pets.length+' · Артефакты '+a+'/'+built.length+' · Реликвии '+r+'/'+relics.length
-        :'Отвечайте верно, чтобы получить первое яйцо';
+        :bag?.length?'Находки в сумке Веги · '+bag.length:'Отвечайте верно, чтобы получить первое яйцо';
       btn.hidden=false;
     }catch(e){btn.hidden=true;}
   }
@@ -2565,16 +2570,52 @@
     }
   };
   function keepStorage(){try{const st=navigator.storage; if(st&&st.persisted&&st.persist)st.persisted().then(p=>{if(!p)return st.persist();}).catch(()=>{});}catch(e){}}
+  // Переносим только при входе, а не при каждом сохранении ответа или смене вкладки.
+  async function enterTrainer(n,automatic=false){
+    const login=$('loginBtn');
+    if(login.disabled||!n)return;
+    login.disabled=true;
+    try{
+      loadUser(n);
+      const saved=automatic?userSaveOk:saveUser();
+      let result='empty';
+      if(!window.GardenGuest)result='failed';
+      else if(GardenGuest.available())result=saved?await GardenGuest.claim(n):'failed';
+      $('userName').textContent=n;
+      clearSay($('menuNote'));
+      show('menu');
+      if(result==='moved'){
+        const note=$('menuNote');
+        sayText(note,'Гостевые находки теперь в вашем профиле.',true);
+        if(window.Cabinet){
+          const open=document.createElement('button');
+          open.type='button';
+          open.textContent='Открыть кабинет коллекций →';
+          open.onclick=()=>$('cabinetBtn').click();
+          note.append(open);
+        }
+      }
+      else if(result==='other')sayText($('menuNote'),'Перенос находок начат в другом профиле. Чтобы его завершить, войдите в тот же профиль.');
+      else if(result!=='empty')sayText($('menuNote'),'Перенос находок не завершён. Проверьте доступ к памяти браузера и снова войдите в этот профиль.');
+      if(!automatic)focusMenu();
+    }finally{login.disabled=false;}
+  }
+  function prepareLogin(){
+    const hasLoot=window.GardenGuest?.available();
+    $('guestNotice').hidden=!hasLoot;
+    show('login');
+    setTimeout(()=>$('loginInput').focus(),100);
+  }
   function doLogin(){
     const n=$('loginInput').value.trim();
-    if(!n) return;
+    if(!n)return;
     keepStorage();
-    loadUser(n); saveUser(); $('userName').textContent=n; show('menu'); focusMenu();
+    return enterTrainer(n);
   }
   $('loginBtn').onclick=doLogin;
   $('loginInput').onkeydown=e=>{if(e.key==='Enter')doLogin();};
   // прохождение уже сохранено под именем пользователя — при возвращении его можно продолжить
-  $('switchBtn').onclick=()=>{try{localStorage.removeItem(CUR);}catch(e){}user=null;session=null;G('user',null);$('loginInput').value='';show('login');setTimeout(()=>$('loginInput').focus(),50);};
+  $('switchBtn').onclick=()=>{try{localStorage.removeItem(CUR);}catch(e){}user=null;session=null;G('user',null);$('loginInput').value='';prepareLogin();};
   // вторая вкладка: перечитываем данные, иначе устаревшая вкладка при следующем ответе затёрла бы чужой прогресс
   window.addEventListener('storage',e=>{
     if(!user||!e.key)return;
@@ -2611,8 +2652,8 @@
 
   // ---- Init ----
   let savedName=null; try{savedName=localStorage.getItem(CUR);}catch(e){}
-  if(savedName){ loadUser(savedName); $('userName').textContent=savedName; show('menu'); }
-  else { show('login'); setTimeout(()=>$('loginInput').focus(),100); }
+  if(savedName)enterTrainer(savedName,true);
+  else prepareLogin();
 })();
 </script>
 </body>
