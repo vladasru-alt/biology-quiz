@@ -1,5 +1,5 @@
 // Координаты в мире 480 × 270. На узком экране камера следует за Вегой.
-const Rooms = DAY?Dawn.rooms:{
+const Rooms = story?story.rooms:{
  hall: {name:'Звёздный зал', sym:'telescope', points:[
   ['lab','Лаборатория',48,128],['letter','Письмо',126,146],
   ['scope','Телескоп',242,105],['chair','Кресло',339,154],['garden','Оранжерея',431,135]
@@ -17,7 +17,8 @@ const Rooms = DAY?Dawn.rooms:{
   ['tree','Древо света',240,119],['pond','Пруд',406,182]
  ]}
 };
-const Images=DAY?{hall:'img/dial.webp',lab:'img/prism.webp',garden:'img/spring.webp',secret:'img/summit.webp'}:{hall:'img/hall.webp',lab:'img/lab.webp',garden:'img/garden.webp',secret:'img/secret.webp'};
+const Images=TRAIN?{hall:'img/station.webp',lab:'img/bakery.webp',garden:'img/buffet.webp',secret:'img/engine.webp'}:DAY?{hall:'img/dial.webp',lab:'img/prism.webp',garden:'img/spring.webp',secret:'img/summit.webp'}:{hall:'img/hall.webp',lab:'img/lab.webp',garden:'img/garden.webp',secret:'img/secret.webp'};
+const railPanorama='img/valley.webp';
 function makeWorld(interact,talk){
   const el=id=>document.getElementById(id), view=el('view'),world=el('world'), layer=el('actors').getContext('2d');
   const min=Math.min,max=Math.max,clamp=(v,l,r)=>max(l,min(r,v));
@@ -46,7 +47,7 @@ function makeWorld(interact,talk){
     scale=ww/480;range=ww-w;
     position(middle(initial?opening():hero.x));pan=null;
   }
-  function opening(){if(DAY)return Math.min(240,point('bird')[2]+view.clientWidth/scale*.23);return Math.min(240,180+Math.max(0,view.clientWidth/scale-180)*.32)}
+  function opening(){if(story)return Math.min(240,point(firstStep)[2]+view.clientWidth/scale*.23);return Math.min(240,180+Math.max(0,view.clientWidth/scale-180)*.32)}
   function change(name,focus,from){
     room=name;initial=room==='hall'&&!from;
     el('place').src=Images[room];
@@ -70,6 +71,7 @@ function makeWorld(interact,talk){
   function point(id){return Rooms[room].points.find(p=>p[0]===id)}
   function floor(x){
     x=Math.round(x);
+    if(TRAIN)return room==='garden'?220:229;
     if(DAY)return room==='secret'?211:room==='hall'?218:room==='lab'&&x>360?236:228;
     if(room==='lab')return x>365?215:x<70?201:186;
     if(room==='garden')return x>370?230:x<78?216:202;
@@ -183,6 +185,16 @@ function makeWorld(interact,talk){
       layer.fillStyle=`rgba(255,218,126,${a*.22})`;layer.fillRect(u-1,v-1,3,3);
       layer.fillStyle=`rgba(255,249,206,${a})`;layer.fillRect(u,v,1,1);
     }
+    if(TRAIN&&room==='hall'&&!quiet){
+      // Пар из трубы локомотива.
+      layer.save();
+      for(let i=0;i<12;i++){
+        const a=(i/12+t*.24)%1;
+        layer.globalAlpha=.22*(1-a);layer.fillStyle='#fffbee';
+        layer.beginPath();layer.arc(231+30*a*a+3*Math.sin(t+i),107-62*a,3+10*a,0,Math.PI*2);layer.fill()
+      }
+      layer.restore()
+    }
     if(room==='secret'&&lit){
       if(DAY){
         layer.save();
@@ -200,7 +212,7 @@ function makeWorld(interact,talk){
         layer.restore();
       }
       for(let i=0;i<35;i++){
-        const a=i*2.4+t*.45,u=(DAY?point('flower')[2]:240)+Math.cos(a)*(53+32*Math.sin(i)),v=88+Math.sin(a)*(38+12*Math.cos(i*4));
+        const a=i*2.4+t*.45,u=(story?point(lastStep)[2]:240)+Math.cos(a)*(53+32*Math.sin(i)),v=88+Math.sin(a)*(38+12*Math.cos(i*4));
         const r=1.8+Math.sin(t*3+i);
         layer.fillStyle='#fff7b6';layer.fillRect(u-r,v,2*r,1);layer.fillRect(u,v-r,1,2*r)
       }

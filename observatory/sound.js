@@ -92,7 +92,7 @@
 
   function schedule() {
     const [pulse, octave, harp, level] = rooms[room];
-    const shift = DAY ? 5 : 0;
+    const shift = TRAIN ? 2 : DAY ? 5 : 0;
     if (next < ctx.currentTime) next = ctx.currentTime + .02;
     while (next < ctx.currentTime + .15) {
       const bar = Math.floor(beat / 6), pos = beat % 6;
@@ -195,7 +195,7 @@
     stopFlute();
     if(!enabled || !ctx || document.hidden)return;
     // Шесть тактов. Каждый можно услышать уже в момент открытия.
-    const score=DAY?[[72,76,79],[77,81,84],[83,79,76],[74,77,81],[79,83,86],[84,79,84]]:[[74,77,81],[79,76,74],[72,74,77],[76,72,69],[70,74,79],[76,74,74]];
+    const score=TRAIN?[[74,78,81],[83,81,78],[76,79,83],[81,78,76],[74,78,81],[86,81,86]]:DAY?[[72,76,79],[77,81,84],[83,79,76],[74,77,81],[79,83,86],[84,79,84]]:[[74,77,81],[79,76,74],[72,74,77],[76,72,69],[70,74,79],[76,74,74]];
     const start=ctx.currentTime+.06;
     bars.forEach((bar,k)=>score[bar].forEach((note,i)=>{
       const t=start+k*1.15+i*.32,len=i===2?.6:.37,f=hz(note);

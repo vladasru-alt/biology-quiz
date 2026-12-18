@@ -1,5 +1,4 @@
 // Глава II. Два независимых маршрута, ведущие к остановившимся часам.
-const DAY=new URLSearchParams(location.search).get('chapter')==='2';
 const Dawn={
  title:'Застывший рассвет',
  rooms:{
@@ -85,4 +84,3 @@ const Dawn={
  bars:['prism','leaf','lamp','willow','water','tank'],
  stars:['Солнечные прятки','Лист без защиты','Опыт с водорослью','Кислород с меткой','Ночная доставка','В сумерках','Секрет кактуса']
 };
-const firstStep=DAY?'bird':'letter',gateStep=DAY?'dial':'scope',lastStep=DAY?'flower':'tree';

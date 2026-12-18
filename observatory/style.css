@@ -177,7 +177,7 @@ b{color:#ffe0a4}
 .eq .coef{display:inline-block;padding:0;min-width:42px;font-size:18px}
 @media(max-height:530px) and (min-aspect-ratio:11/10){#location small{display:block;font-size:9px;letter-spacing:.08em}#location strong{font-size:18px}}
 /* Повернув телефон, можно видеть прибор и кнопки в одном окне. */
-@media (min-width:645px) and (max-height:530px) and (orientation:landscape){
+@media (min-width:580px) and (max-height:530px) and (orientation:landscape){
  dialog:has(#sheet>.illustration){width:min(890px,calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 22px))}
  #sheet:has(>.illustration){display:grid;grid-template-columns:43% 1fr;grid-auto-rows:max-content;gap:7px 20px;align-content:center;align-content:safe center;padding:16px 23px 18px;font-size:15px;line-height:1.32}
  #sheet:has(>.illustration)>*{grid-column:2;margin:0}
@@ -219,4 +219,40 @@ b{color:#ffe0a4}
  .dial-keys .grid,.dial-keys .buttons{margin:0}
  .dial-keys .feedback{padding:7px;margin:7px 0}
  .dial-keys .buttons{margin-top:9px}
+}
+
+/* Облачный экспресс */
+.express #emblem{color:#ffdb90}
+.express .active .mark:before{background:linear-gradient(135deg,#b9563b,#722f2d);border-color:#ffe4ac;box-shadow:0 0 0 2px #401b32,0 0 0 3px #f9d681}
+.express .rail-ticket{background:linear-gradient(115deg,#ffdfa0,#f1bc78);color:#502630;box-shadow:inset 0 0 0 4px #f7ce91,inset 0 0 0 5px #9e6438;border-radius:12px;padding:15px;text-align:center;font-size:12px;font-weight:bold;letter-spacing:.12em}
+.rail-ticket strong{display:block;font:600 clamp(21px,6vw,28px)/1.3 Georgia,serif;letter-spacing:.01em;margin:4px auto 10px}
+.stamps{display:flex;justify-content:center;gap:12px;padding-top:10px;border-top:2px dashed #8e503999}
+.stamps span{padding:6px 10px;border-radius:5px;letter-spacing:.05em;font-size:14px;border:2px dashed #9c673d;color:#73482c}
+.stamps .stamped{border:2px solid #146058;color:#10534d;transform:rotate(-4deg)}
+.cargo{background:#13162b;color:#ffdf9b;text-align:center;font-weight:bold;border:1px solid #896945;border-radius:12px;padding:12px}
+.action.blood{color:#ffb0a7;border-color:#c98084}
+.action.lymph{color:var(--mint);border-color:#68c3ad}
+.skyride{position:relative;isolation:isolate;overflow:hidden;border-radius:15px;background:#423442}
+.skyride img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.skyride svg{display:block;position:relative;width:100%}
+.locomotive{transform:translateX(130px)}
+@media(prefers-reduced-motion:no-preference){
+ .rolling{animation:ball-motion .25s ease-out}
+ .locomotive{animation:depart 2s ease-out both}
+ .puff{animation:steam 1.84s ease-out infinite;transform-box:fill-box;transform-origin:center}
+ @keyframes ball-motion{from{transform:translateX(-66px)}}
+ @keyframes depart{from{transform:translateX(-255px)}to{transform:translateX(130px)}}
+ @keyframes steam{to{transform:translate(-64px,-21px) scale(2.6);opacity:0}}
+}
+@media(max-width:390px){
+ .express #location strong{font-size:clamp(15px,4.6vw,18px)}
+ .express #location small{letter-spacing:.02em}
+}
+@media(max-width:355px){.express .grid .action{font-size:13px}}
+
+@media (min-width:580px) and (max-width:670px) and (max-height:530px) and (orientation:landscape){
+ #sheet:has(>.illustration){padding:12px 16px;gap:5px 12px;grid-template-columns:42% minmax(0,1fr);font-size:14px}
+ #sheet:has(>.illustration)>h1{font-size:21px;margin:0}
+ #sheet:has(>.illustration) .grid{gap:5px}
+ #sheet:has(>.illustration) .grid .action{font-size:13px;padding:7px 3px}
 }

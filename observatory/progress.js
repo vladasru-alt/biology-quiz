@@ -2,15 +2,15 @@
 function createProgress(onUpdate){
   'use strict';
   const suffix='.v1'+(window.EpisodePack?'.personal':'');
-  const key='zero-garden.episode'+(DAY?2:1)+suffix;
+  const key='zero-garden.episode'+chapterId+suffix;
   const soundKey='zero-garden.audio'+suffix;
-  const backupKey='zero-garden.backup'+(DAY?'2':'')+suffix;
-  const prerequisites=DAY?Dawn.needs:{
+  const backupKey='zero-garden.backup'+(chapterId===1?'':chapterId)+suffix;
+  const prerequisites=story?story.needs:{
     letter:[],shelf:['letter'],tube:['shelf'],gas:['letter'],
     seeds:['letter'],bud:['seeds'],lens:['bud'],scope:['tube','gas','lens'],
     console:['scope'],pond:['scope'],tree:['console']
   };
-  const stars=new Set((DAY?DawnBank:NightBank).map(q=>q.id));
+  const stars=new Set((TRAIN?RailBank:DAY?DawnBank:NightBank).map(q=>q.id));
   const fresh=()=>({room:'hall',done:{},history:[],stars:[],attempts:0,epoch:''});
   const record=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
   const list=x=>Array.isArray(x)?x:[];
