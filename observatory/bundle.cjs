@@ -14,7 +14,7 @@ const safeJson=o=>JSON.stringify(o).replaceAll('<','\\u003c');
 const page=read('index.html')
  .replace(' src="img/hall.webp"','')
  .replace('<link href="style.css" rel="stylesheet">',()=>'<style>'+read('style.css')+'</style>')
- .replace(/<script src="([\w.-]+)"><\/script>/g,(_,file)=>{
+ .replace(/<script src="([\w.-]+)(?:\?v=\d+)?"><\/script>/g,(_,file)=>{
    let script=read(file);
    if(file==='rooms.js')script=script.replace(/^const Images=.*$/m,()=> 'const Images='+safeJson(images)+';');
    if(file==='cast.js'&&pack)script='window.EpisodePack='+safeJson(pack)+';\n'+script;

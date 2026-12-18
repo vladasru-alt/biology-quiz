@@ -454,15 +454,26 @@ function starQuestion(i){
  }
  render()
 }
+// Меняем состав между сценами, чтобы открытый опыт и его ответы не прерывались.
+let pendingCast=false;
+function syncCast(){
+ pendingCast=dlg.open;
+ if(!pendingCast&&Cast.sync())refresh()
+}
+Cast.watch(syncCast);
+dlg.addEventListener('close',()=>{if(pendingCast)syncCast()});
 function castMenu(msg=''){
- const curr=Cast.current(),previous=Cast.fromQuiz();
+ const curr=Cast.current(),automatic=Cast.automatic();
  function select(pack){
-   const saved=Cast.set(pack);refresh();castMenu(saved?'Герои выбраны. Прогресс сохранён.':'Герои выбраны до закрытия страницы.')
+   const saved=Cast.set(pack);refresh();castMenu(saved?'Выбор сохранён.':'Герои выбраны до закрытия страницы.')
  }
+ const mode=automatic?(window.EpisodePack?'Подключён пакет этой сборки.':
+   'Герои меняются автоматически вместе с выбором в разделе «Свет и герои» тренажёра в этом браузере.'):
+   'Для этого приключения герои выбраны вручную.';
  show('Герои приключения',()=>'<div data-cast>'+entry(curr?escaped(curr.title):'Вега и Фосфор',curr?escaped(curr.about||curr.names.guide+' и '+curr.names.cat):'Ученица Обсерватории и её хвостатый спутник.')+'</div>'+
- (msg?p(msg):'')+p('Можно подключить пакет героев из тренажёра. Имена и реплики изменятся. Сюжет и рисунки останутся прежними.')+note('Подходит JSON в формате bio-quiz-game-pack версии 1. Файл читается на устройстве.')+
- group(...(previous?[main('Взять героев из тренажёра',()=>select(previous))]:[]),
- btn('Загрузить пакет героев',()=>$('castFile').click(),previous?'':'primary'),
+ (msg?p(msg):'')+p(mode)+note('Пакет меняет имена и реплики. Подходит JSON в формате bio-quiz-game-pack версии 1. Файл читается на устройстве.')+
+ group(...(!automatic?[main(window.EpisodePack?'Вернуть героев сборки':'Как в тренажёре',()=>select())]:[]),
+ btn('Загрузить пакет героев',()=>$('castFile').click(),automatic?'primary':''),
  ...(curr?[btn('Вернуть исходных героев',()=>select(null))]:[]),btn('Вернуться в игру',close))+
  '<input id="castFile" type="file" accept=".json,application/json" hidden>', 'Обсерватория','cat');
  $('castFile').onchange=async e=>{

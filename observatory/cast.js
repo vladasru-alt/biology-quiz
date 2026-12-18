@@ -21,15 +21,49 @@ window.Cast=(()=>{
    return out;
  }
  function read(k){
-  try{return parse(JSON.parse(localStorage.getItem(k)))}catch{return null}
+   try{return localStorage.getItem(k)}catch{return null}
  }
- let pack=read(key);
- if(!pack&&window.EpisodePack){
-   try{if(localStorage.getItem(key)!=='off')pack=parse(window.EpisodePack)}catch{pack=parse(window.EpisodePack)}
+ function decode(raw){
+   try{return parse(JSON.parse(raw))}catch{return null}
  }
+ // Файл у тренажёра общий, но включение и выбор героев относятся к текущему ученику.
+ const userKey='bio_current_user',packKey='bio_game_pack';
+ function fromQuiz(){
+   if(window.EpisodePack)return parse(window.EpisodePack);
+   const user=read(userKey);
+   if(!user)return null;
+   try{
+     const prefs=JSON.parse(read('bio_game_'+user));
+     if(prefs?.pack!=='file'||prefs.on!==true)return null;
+     return decode(read(packKey))
+   }catch{return null}
+ }
+ const saved=read(key),local=decode(saved);
+ let automatic=saved!=='off'&&!local;
+ let pack=automatic?fromQuiz():local;
+ function sync(){
+   if(!automatic||window.EpisodePack)return false;
+   const next=fromQuiz();
+   if(JSON.stringify(pack)===JSON.stringify(next))return false;
+   pack=next;
+   return true
+ }
+ function watch(update){
+   if(window.EpisodePack)return;
+   addEventListener('storage',e=>{
+     if(e.key===null||e.key===userKey||e.key===packKey||e.key==='bio_game_'+read(userKey))update()
+   });
+   addEventListener('pageshow',e=>{if(e.persisted)update()});
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()})
+ }
+ // Без аргумента возвращаемся к автоматическому выбору. null закрепляет исходную пару.
  function set(p){
-   pack=p?parse(p):null;
-   try{if(pack)localStorage.setItem(key,JSON.stringify(pack));else localStorage.setItem(key,'off')}catch{return false}
+   pack=p===undefined?fromQuiz():p===null?null:parse(p);
+   automatic=p===undefined;
+   try{
+     if(automatic)localStorage.removeItem(key);
+     else localStorage.setItem(key,pack?JSON.stringify(pack):'off')
+   }catch{return false}
    return true;
  }
  function text(str){
@@ -55,5 +89,5 @@ window.Cast=(()=>{
      if(!node.parentElement.closest('[data-cast]'))node.nodeValue=text(node.nodeValue);
    }
  }
- return {set,apply,line,text,current:()=>pack,fromQuiz:()=>window.EpisodePack||read('bio_game_pack')}
+ return {set,apply,line,text,current:()=>pack,fromQuiz,sync,watch,automatic:()=>automatic}
 })();
