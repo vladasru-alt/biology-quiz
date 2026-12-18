@@ -300,3 +300,33 @@ b{color:#ffe0a4}
 @media(max-width:500px) and (min-aspect-ratio:11/10){
  #quest #seal{display:none}
 }
+
+/* В портретной ориентации переход в тренажёр занимает часть строки задания. */
+.action.trainer-link,#trainer{background:linear-gradient(155deg,#234559,#171830 90%);color:#e3fff6;border:1px solid #86c2b6}
+.trainer-link svg{color:var(--gold)}
+#trainer{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;align-self:stretch;gap:4px;width:clamp(86px,12vmin,116px);border-radius:18px;box-shadow:0 5px 17px #03000a85,inset 0 0 0 3px #171628,inset 0 0 0 4px #a5ffe031;font-weight:600;font-size:clamp(13px,1.8vmin,16px)}
+#controls.with-trainer{column-gap:clamp(6px,1.3vmin,12px)}
+#controls.with-trainer #quest{min-width:0}
+#controls.with-trainer nav{flex:none;margin-left:auto}
+@media(max-aspect-ratio:11/10){
+ #controls.with-trainer{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ #controls.with-trainer nav{grid-column:1/-1;min-width:0;margin-left:0}
+}
+@media(max-width:460px){
+ #controls.with-trainer #seal{display:none}
+}
+@media(max-width:380px){
+ #controls.with-trainer .go{display:none}
+ #controls.with-trainer #goal{font-size:clamp(16px,4.6vw,18px)}
+ #controls.with-trainer #hint{font-size:13px}
+}
+@media(max-width:355px){
+ #trainer{width:80px}
+}
+@media(max-width:620px) and (min-aspect-ratio:11/10){
+ #controls.with-trainer #seal{display:none}
+}
+@media(max-height:530px) and (min-aspect-ratio:11/10){
+ #trainer{gap:2px;width:81px;font-size:12px;border-radius:15px}
+ #trainer svg{width:23px;height:23px}
+}

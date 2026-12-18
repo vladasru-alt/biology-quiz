@@ -6,6 +6,16 @@ const {questions,subject}=adventure;
 const chapters=adventures.map(a=>a.title);
 const chapterName=n=>'Глава '+adventures[n-1].number;
 const chapter=chapterName(chapterId);
+// В автономном HTML все скрипты встроены, соседней страницы тренажёра нет.
+const hasTrainer=!!document.currentScript?.src;
+function rememberChapter(){
+ try{localStorage.setItem('zero-garden.lastChapter',String(chapterId));return true}
+ catch{return false}
+}
+if(hasTrainer){
+ rememberChapter();
+ addEventListener('pageshow',e=>{if(e.persisted)rememberChapter()})
+}
 if(story){
  document.title='Нулевой сад · '+story.title;
  $('game').setAttribute('aria-label',document.title+'. '+subject);
@@ -395,23 +405,23 @@ function finale(){
    quote('«Я скучал по этому пению. Очень. Но в пять утра я ещё не готов в этом признаться».')+
    (d().shell?note('Среди голосов на записи слышен ещё один. На дне раковины кто-то выстукивает координаты подводной станции.'):'')+
    feedback('Глава IV пройдена. Экология · 10 записей. Созвездие Маяка · '+stars()+' из 7.',true)+
-   group(main('Сыграть «Зов прилива»',musicBook),btn(stars()===7?'Открыть созвездие':'Собрать звёзды',starMap),sceneButton(),atlasButton(),cabinetButton(),btn('Посмотреть дневник',journal),btn('Остаться на острове',close),otherChapters()),'Конец четвёртой главы','beacon');
+   group(main('Сыграть «Зов прилива»',musicBook),btn(stars()===7?'Открыть созвездие':'Собрать звёзды',starMap),trainerButton(),sceneButton(),atlasButton(),cabinetButton(),btn('Посмотреть дневник',journal),btn('Остаться на острове',close),otherChapters()),'Конец четвёртой главы','beacon');
  if(TRAIN)return show('Выше облаков',()=>railView()+
    p('Под колёсами запели рельсы. За окном проплыла Часовая башня. Стриж сел на штурвал и выдал пассажирам завтрак. На блюдце лежала одна булочка на двоих.')+
    quote('«Поровну? Конечно. Тебе половина снаружи, мне половина внутри».')+
    (d().spyglass?note('Звёздный ус дрогнул и вывел на запотевшем стекле очертания незнакомого острова.'):'')+
    feedback('Глава III пройдена. Пищеварение · 10 записей. Созвездие Экспресса · '+stars()+' из 7.',true)+
-   group(main('Глава IV · Остров тишины',()=>switchChapter(4)),btn('Сыграть «Колёса в облаках»',musicBook),btn(stars()===7?'Открыть созвездие':'Собрать звёзды',starMap),sceneButton(),atlasButton(),cabinetButton(),btn('Посмотреть дневник',journal),btn('Остаться в игре',close),otherChapters(4)),'Конец третьей главы','train');
+   group(main('Глава IV · Остров тишины',()=>switchChapter(4)),btn('Сыграть «Колёса в облаках»',musicBook),btn(stars()===7?'Открыть созвездие':'Собрать звёзды',starMap),trainerButton(),sceneButton(),atlasButton(),cabinetButton(),btn('Посмотреть дневник',journal),btn('Остаться в игре',close),otherChapters(4)),'Конец третьей главы','train');
  if(DAY)return show('06:13 · Первый луч',()=>`<img class="preview" alt="Солнечная терраса над облаками" src="${Images.secret}">`+
    p('Лепестки раскрылись. Стрелки сорвались с циферблата и стали крыльями стрижа. Он выбил клювом первую новую минуту и умчался в облака.')+
    quote('«Вега, я проследил за птицей. Она полетела в сторону завтрака».')+
    feedback('Глава II пройдена. Фотосинтез · 10 записей. Созвездие Стрижа · '+stars()+' из 7.',true)+
-   group(main('Глава III · Облачный экспресс',()=>switchChapter(3)),btn('Сыграть мелодию рассвета',musicBook),btn(stars()===7?'Открыть созвездие':'Собрать звёзды',starMap),sceneButton(),atlasButton(),cabinetButton(),btn('Посмотреть дневник',journal),btn('Остаться в игре',close),btn('К главе I',()=>switchChapter(1))),'Конец второй главы','stars');
+   group(main('Глава III · Облачный экспресс',()=>switchChapter(3)),btn('Сыграть мелодию рассвета',musicBook),btn(stars()===7?'Открыть созвездие':'Собрать звёзды',starMap),trainerButton(),sceneButton(),atlasButton(),cabinetButton(),btn('Посмотреть дневник',journal),btn('Остаться в игре',close),btn('К главе I',()=>switchChapter(1))),'Конец второй главы','stars');
  show('Сад проснулся',()=>`<img alt="Древо света под звёздным небом" class="preview" src="${Images.secret}">`+
  p('За сутки до рассвета в пустом зале на стол падает конверт. Фосфор спрыгивает с кресла. По ту сторону двери кто-то робко стучит.')+
  quote('«Ну наконец-то. Я уже начал изучать биологию самостоятельно».')+speech('lesson_end')+
  feedback('Пройдена глава «Ферменты и дыхание». '+(stars()===7?'Все семь звёзд зажжены. Вега назвала созвездие в честь Фосфора.':'Созвездие Фосфора · '+stars()+' из 7.'),true)+
- (musical()?scoreLine('tree')+speech('surprise'):'')+group(main('Глава II · Застывший рассвет',()=>switchChapter(2)),...(musical()?[main('Открыть книгу и сыграть',musicBook)]:[]),main(stars()===7?'Открыть созвездие':'Собрать звёзды',starMap),sceneButton(),atlasButton(),cabinetButton(),btn('Остаться в игре',close),btn('Посмотреть дневник',journal)),'Конец первой главы','stars')
+ (musical()?scoreLine('tree')+speech('surprise'):'')+group(main('Глава II · Застывший рассвет',()=>switchChapter(2)),...(musical()?[main('Открыть книгу и сыграть',musicBook)]:[]),main(stars()===7?'Открыть созвездие':'Собрать звёзды',starMap),trainerButton(),sceneButton(),atlasButton(),cabinetButton(),btn('Остаться в игре',close),btn('Посмотреть дневник',journal)),'Конец первой главы','stars')
 }
 function interact(id){
  if(s.room==='annex')return id==='hall'?excursion.back():excursion.play(id);
@@ -632,19 +642,29 @@ function openCabinet(){
  world.cancel();stopPlayback();window.Cabinet.open()
 }
 const cabinetButton=()=>window.Cabinet?btn(cabinetIcon+'Кабинет',openCabinet,'cabinet-link','data-cabinet aria-haspopup="dialog"'):'';
+const trainerIcon='<svg aria-hidden="true" width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+
+ '<path d="M11 6H7a2 2 0 0 0-2 2v19a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-4M11 24h10"/>'+
+ '<rect x="11" y="3" width="10" height="6" rx="2"/><path d="m11 16 3.5 3.5 7-7" stroke="#adf4dd" stroke-width="2.5"/></svg>';
+function openTrainer(fromAtlas){
+ const saved=rememberChapter()&&progress.persistent&&window.SkyProgress?.state().persistent!==false&&window.Trove?.state().persistent!==false;
+ if(!saved&&!window.confirm('Браузер не сохраняет часть данных. При переходе можно потерять прогресс игры. Всё равно открыть тренажёр?'))return;
+ const path=location.protocol==='file:'?'../index.html':'../';
+ location.assign(path+'?garden='+chapterId+(fromAtlas?'&atlas=1':''))
+}
+const trainerButton=(fromAtlas=false)=>hasTrainer?btn(trainerIcon+'Тренажёр',()=>openTrainer(fromAtlas),'trainer-link','data-trainer'):'';
 const excursion=window.createExcursion?.({s,progress,travel,switchChapter,show,close,mark,recordAnswer,
  btn,main,group,p,grid,feedback,art,note,mix,entry,goal});
 const sceneButton=()=>excursion?.button()||'';
 const items=excursion?[...baseItems,excursion.item]:baseItems;
-const atlas=window.createAtlas?.({show,btn,group,p,feedback,escaped,mix,recordAnswer,sheet,chapterId,menu,close});
+const atlas=window.createAtlas?.({show,btn,group,p,feedback,escaped,mix,recordAnswer,sheet,chapterId,menu,close,trainerButton});
 const atlasButton=()=>atlas?atlas.entry():'';
 function menu(){
  show('Нулевой сад',()=>p(chapter+' · '+subject)+
- group(main('Продолжить игру',close),sceneButton(),atlasButton(),cabinetButton(),otherChapters())+
+ group(main('Продолжить игру',close),trainerButton(),sceneButton(),atlasButton(),cabinetButton(),otherChapters())+
  entry('Как играть','Коснись сияющего ромба, чтобы Вега подошла к предмету. Проведи пальцем вбок, чтобы осмотреть комнату. Нажатие на пол перемещает Вегу. Кот даёт подсказки.')+
  entry('Если потеряешься','Нажми на панель задания внизу. В дневнике хранятся открытия. Карта позволяет быстро переходить между комнатами.')+
  note('На клавиатуре используй стрелки или WASD для ходьбы, E для действия, Esc для выхода из окна.')+
- (window.Cabinet?entry('Коллекции','Решай задачи и зажигай звёзды. В Кабинете можно вырастить спутника и собрать артефакты. Чтобы собирать вместе с тренажёром, выбери там свой профиль.'):'')+
+ (window.Cabinet?entry('Коллекции','Решай задачи и зажигай звёзды. В Кабинете можно вырастить спутника и собрать артефакты. '+(window.Trove?.user?.()?'В этом профиле игра и тренажёр пополняют одну коллекцию.':'У гостя отдельная коллекция. Для общей коллекции выбери свой профиль в тренажёре.')):'')+
  note(progress.persistent?'Открытия и звёзды сохраняются на этом устройстве автоматически. Настройки основного тренажёра не меняются.':'Хранилище отключено. После закрытия страницы прогресс пропадёт.')+
  group(btn('Герои приключения',()=>castMenu()),btn('Начать заново',reset)),'Обсерватория','moon')
 }
@@ -664,6 +684,11 @@ const handlers={map,bag,book:journal,stars:()=>musical()?musicBook():starMap(),l
  else if(on)Ambience.play('spark')
 }};
 for(const [k,fn] of Object.entries(handlers))$(k).onclick=fn;
+if(hasTrainer){
+ $('quest').insertAdjacentHTML('afterend','<button id="trainer" type="button" class="trainer-link" data-trainer>'+trainerIcon+'<span>Тренажёр</span></button>');
+ $('controls').classList.add('with-trainer');
+ $('trainer').onclick=()=>openTrainer(false)
+}
 if(window.Cabinet){
  $('stars').insertAdjacentHTML('afterend','<button id="cabinet" type="button" aria-haspopup="dialog" title="Кабинет">'+cabinetIcon+'<span>Кабинет</span></button>');
  $('cabinet').onclick=openCabinet

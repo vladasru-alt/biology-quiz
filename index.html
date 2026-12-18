@@ -52,6 +52,30 @@
   .cta.secondary{background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none;font-weight:600}
   .cta.secondary:hover{color:var(--ink);border-color:var(--accent)}
 
+  /* Дорога из главы приключения в тренировку и обратно */
+  .garden-route{display:block;position:relative;isolation:isolate;overflow:hidden;text-decoration:none;
+    margin:16px 0 0;border:1px solid #90734f;border-radius:16px;background:#152138;
+    padding:17px;color:#fff4db;line-height:1.35;text-align:left}
+  .garden-route[hidden],#gardenResult[hidden],#gardenLogin[hidden]{display:none}
+  .garden-route:before{content:"";z-index:-1;position:absolute;inset:0;background:
+    linear-gradient(95deg,#101932 2%,#111b35ec 30%,#101833aa 63%,#0c122930),
+    var(--garden-art) right 60% / auto 165% no-repeat}
+  .garden-route b,.garden-route strong{display:block;text-wrap:balance;text-shadow:0 1px 6px #101528}
+  .garden-route b{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#ffe0a6}
+  .garden-route strong{margin-top:5px;font:700 clamp(20px,4.8vw,25px)/1.18 Georgia,serif}
+  .garden-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:17px}
+  .garden-actions>*{display:inline-flex;justify-content:center;align-items:center;padding:10px 15px;min-height:46px;
+    background:#101c32ed;border:1px solid #a6c9ed99;border-radius:12px;color:#fff6e4;text-decoration:none;cursor:pointer;
+    line-height:1.25;font-size:15px;font-family:inherit;font-weight:600}
+  #gardenStart{background:linear-gradient(#ffe4a7,#f2b969);color:#352510;border-color:#fcd899}
+  .garden-actions>*:focus-visible,.garden-route:focus-visible,#gardenLoginBack:focus-visible,#gardenResult:focus-visible{outline:3px solid #8fead8;outline-offset:2px}
+  .garden-actions>*:hover,.garden-route[href]:hover{filter:brightness(1.12)}
+  #gardenLink{padding-right:65px}
+  #gardenLink:after{content:"›";position:absolute;right:18px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:#121e37d9;color:#ffdf9f;font-size:25px;text-align:center}
+  #gardenLogin{margin-top:16px;font-size:14px;color:#bbcee0}
+  #gardenLoginBack{display:flex;align-items:center;justify-content:center;min-height:44px;color:#ffda94}
+  #gardenResult{color:#ffda94;background:#192b43;border:1px solid #ab8b58;text-decoration:none;margin-top:15px}
+  @media(max-width:510px){.garden-actions>*{flex:auto}.garden-route{padding:14px}.garden-actions{margin-top:12px}}
   /* Quiz */
   .quiz{display:none}
   .qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
@@ -174,7 +198,7 @@
   /* Results */
   .results{display:none;text-align:center}
   .ring{width:170px;height:170px;margin:10px auto 6px;position:relative}
-  .ring svg{transform:rotate(-90deg)}
+  .ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
   .ring .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
   .ring .pct b{font-size:40px;line-height:1}
   .ring .pct span{color:var(--muted);font-size:13px}
@@ -223,7 +247,7 @@
   .export-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
   .export-row .cta{flex:1 1 200px;width:auto;margin:0}
   footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px;line-height:1.7}
-  @media(max-width:520px){.qtext{font-size:16px}.card{padding:16px}.ring{width:140px;height:140px}
+  @media(max-width:520px){.qtext{font-size:16px}.card{padding:16px}.ring{width:140px;height:140px}.ring .pct b{font-size:34px}
     .matchrow{flex-direction:column;align-items:stretch;gap:6px;margin-bottom:14px}.matchrow .ml{flex:none}.matchrow .arr{display:none}}
   @media(pointer:coarse){.orderitem .ctrl button{width:44px;height:36px;font-size:13px}.matchrow select{font-size:16px}}
 
@@ -390,10 +414,14 @@
   <!-- Login -->
   <section class="login" id="login">
     <div class="lc">
-      <h2>Вход в личный кабинет</h2>
-      <p>Введите имя — история ответов будет храниться на этом устройстве. По ней вы увидите свои ошибки и сможете их проработать. Резервную копию можно сохранить в личном кабинете.</p>
-      <input id="loginInput" type="text" placeholder="Ваше имя" maxlength="24" autocomplete="off">
+      <h2 id="loginTitle">Вход в личный кабинет</h2>
+      <p id="loginHelp">Введите имя — история ответов будет храниться на этом устройстве. По ней вы увидите свои ошибки и сможете их проработать. Резервную копию можно сохранить в личном кабинете.</p>
+      <input aria-label="Ваше имя" id="loginInput" type="text" placeholder="Ваше имя" maxlength="24" autocomplete="off">
       <button class="cta" id="loginBtn" style="margin-top:16px">Войти →</button>
+      <div id="gardenLogin" hidden>
+        После входа игра и тренажёр пополняют одну коллекцию в этом браузере. Находки гостя хранятся отдельно.
+        <a id="gardenLoginBack">← Вернуться в игру</a>
+      </div>
     </div>
   </section>
 
@@ -402,6 +430,14 @@
     <div class="support" id="menuNote"></div>
     <!-- стартовая страница: сверху план на сегодня, ниже — режимы на выбор, внизу — игра -->
     <div id="hubView">
+      <section class="garden-route" id="gardenPanel" aria-labelledby="gardenSubject" hidden>
+        <b id="gardenChapter"></b>
+        <strong id="gardenSubject"></strong>
+        <div class="garden-actions">
+          <button type="button" id="gardenStart">Решить 5 вопросов</button>
+          <a id="gardenReturn">Вернуться в игру</a>
+        </div>
+      </section>
       <!-- план на сегодня: что пора сделать, по порядку пользы. Главная кнопка — только у первого пункта,
            у каждого пункта сказано, сколько это займёт и идёт ли в зачёт -->
       <section class="today" aria-labelledby="todayH">
@@ -410,6 +446,7 @@
         <div class="tlist">
           <button type="button" class="trow" id="resumeBtn" style="display:none"></button>
           <button type="button" class="trow" id="resumeSideBtn" style="display:none"></button>
+          <button type="button" class="trow" id="resumeGardenBtn" style="display:none"></button>
           <button type="button" class="trow" id="reviewTodayBtn" style="display:none"></button>
           <!-- проверка через неделю и через три недели (в коде — эхо занятия): вопросы, на которые в занятии ответ был верным -->
           <div class="tpair" id="echoOffer" style="display:none"><button type="button" class="trow" id="echoGo"></button><button type="button" class="tlater" id="echoLater">Позже</button></div>
@@ -420,6 +457,9 @@
           <button type="button" class="trow" id="suggestBtn" style="display:none"></button>
         </div>
       </section>
+      <a id="gardenLink" class="garden-route" href="observatory/" hidden>
+        <b id="gardenPlay"></b><strong>Нулевой сад</strong>
+      </a>
       <button type="button" class="trow" id="cabinetBtn" aria-haspopup="dialog" hidden>
         <svg aria-hidden="true" viewBox="0 0 48 48" width="44" height="44" stroke-linejoin="round">
           <path fill="#193344" stroke="#96dfec" stroke-width="1.5" d="M8 38V21a16 16 0 1 1 32 0v17Z"/>
@@ -512,6 +552,7 @@
     <div class="lesson" id="rLesson"></div>
     <div class="support" id="rSupport" style="text-align:left"></div>
     <div class="achv" id="rAchv" style="justify-content:center"></div>
+    <a class="cta" id="gardenResult" hidden>Вернуться в игру</a>
     <button class="cta" id="fixBtn" style="display:none"></button>
     <button class="cta" id="retryBtn">↻ Пройти заново</button>
     <button class="cta secondary" id="homeBtn">← В меню</button>
@@ -560,7 +601,7 @@
 <script src="stats.js"></script>
 <script src="observatory/treasure.js?v=1"></script>
 <script src="observatory/collection-data.js?v=1"></script>
-<script src="observatory/cabinet.js?v=1"></script>
+<script src="observatory/cabinet.js?v=2"></script>
 <script src="game.js"></script>
 <script>
 (function(){
@@ -650,7 +691,7 @@
       moved=true;
     }
     if(moved) saveUser();
-    // короткая сессия, сохранённая до разделения на два места, переезжает к себе сразу,
+    // короткая сессия, сохранённая до разделения по режимам, переезжает к себе сразу,
     // а не при первом чтении — иначе меню успело бы решить, что сохранённого повторения нет
     if(!reread) loadSavedSession('main');
     G('user',n);
@@ -777,11 +818,11 @@
   // Прохождение пишется после каждого ответа, чтобы его можно было продолжить, а не начинать заново.
   const SESS_FIELDS=['key','title','idx','total','answers','wrongStreak','rightStreak','target','topicCount',
     'shown','earned','topicHits','focusShown','hadDoubleMiss','lastFlowAt','practice','base','ordered','echo'];
-  // Мест два: глава (длинная, её жалко терять) и короткие сессии — повторение, смешанный тест,
-  // работа над ошибками. Иначе ежедневное «Повторение» затирало бы незаконченную главу.
-  // служебные сессии начинаются с «__», главы и занятия по теме — длинные, им своё место
-  const slotOf=key=>String(key).slice(0,2)==='__'?'side':'main';
-  function sessKey(slot){return (slot==='side'?'bio_side_session_':'bio_session_')+user.name;}
+  // Пять вопросов из сада не заменяют ни длинное занятие, ни повторение.
+  const sessionPrefixes={main:'bio_session_',side:'bio_side_session_',garden:'bio_garden_session_'};
+  const slots=Object.keys(sessionPrefixes);
+  const slotOf=key=>gardenChapter(key)?'garden':String(key).startsWith('__')?'side':'main';
+  function sessKey(slot){return sessionPrefixes[slot]+user.name;}
   let sessionSaved=false;
   function persistSession(){
     const s=session; if(!user||!s||s.finished)return;
@@ -1021,9 +1062,10 @@
     if(due) planRow(tb,{t:'Повторить трудные вопросы',
       s:(due>REVIEW_MAX?nRev+' из '+due:nRev)+' '+pl(nRev,'вопрос','вопроса','вопросов')+' с прежними ошибками и угаданными ответами — пора проверить, запомнилось ли',
       zach:true, min:mins(nRev,1)});
-    [['resumeBtn','main'],['resumeSideBtn','side']].forEach(([id,slot])=>{
+    const offered=renderGarden();
+    [['resumeBtn','main'],['resumeSideBtn','side'],['resumeGardenBtn','garden']].forEach(([id,slot])=>{
       const rb=$(id), saved=user?loadSavedSession(slot):null;
-      rb.style.display=saved?'':'none';
+      rb.style.display=saved&&!(slot==='garden'&&offered===saved.key)?'':'none';
       if(saved){
         const done=saved.answers.filter(a=>a!=null).length;
         planRow(rb,{t:'Продолжить: '+saved.title,s:'Отвечено '+done+' из '+saved.total+' — продолжим с того же места'});
@@ -1058,7 +1100,7 @@
       $('newGo').onclick=()=>startNew(ni.key);
     }
     // порядок пунктов в разметке — порядок пользы; главная кнопка — у первого видимого
-    const order=[$('resumeBtn'),$('resumeSideBtn'),tb,$('echoGo'),$('newGo'),fm];
+    const order=[$('resumeBtn'),$('resumeSideBtn'),$('resumeGardenBtn'),tb,$('echoGo'),$('newGo'),fm];
     const shown=order.filter(x=>x.style.display!=='none'&&(x.parentNode.id!=='echoOffer'||eo.style.display!=='none')&&(x.parentNode.id!=='newOffer'||no.style.display!=='none'));
     const sg=$('suggestBtn'); sg.style.display='none';
     if(shown.length){
@@ -1270,6 +1312,69 @@
     if(!okToReplace('__mixed','⏱ Разминка'))return;
     session=makeSession('__mixed','⏱ Разминка', mixedPool(MIXED), MIXED);
     beginSession(null,'quizStart');
+  }
+
+  // Главы «Нулевого сада» идут в другом порядке, чем разделы учебника.
+  const gardenRoutes={
+    1:{chapter:'I',subject:'Ферменты и дыхание',image:'wind',parts:[['ch4',2],['ch9',3]]},
+    2:{chapter:'II',subject:'Фотосинтез',image:'autumn',parts:[['ch7',5]]},
+    3:{chapter:'III',subject:'Пищеварение',image:'bakery',parts:[['ch8',5]]},
+    4:{chapter:'IV',subject:'Экология',image:'pier',parts:[['ch10',5]]}
+  };
+  const gardenParams=new URLSearchParams(location.search);
+  const validGarden=n=>/^[1-4]$/.test(n)?Number(n):0;
+  const gardenFrom=validGarden(gardenParams.get('garden'));
+  const gardenAtlas=gardenFrom&&gardenParams.get('atlas')==='1';
+  function gardenChapter(key){return validGarden(/^__garden([1-4])$/.exec(key)?.[1]);}
+  function gardenUrl(n){
+    const url=new URL(location.protocol==='file:'?'./observatory/index.html':'./observatory/',location.href);
+    if(n)url.searchParams.set('chapter',String(n));
+    if(gardenAtlas&&n===gardenFrom)url.searchParams.set('atlas','1');
+    return url.href;
+  }
+  function renderGarden(){
+    const panel=$('gardenPanel'), link=$('gardenLink');
+    panel.hidden=!gardenFrom;
+    link.hidden=!!gardenFrom;
+    let last=0;
+    try{last=validGarden(localStorage.getItem('zero-garden.lastChapter'));}catch{}
+    const n=gardenFrom||last||1, route=gardenRoutes[n];
+    (gardenFrom?panel:link).style.setProperty('--garden-art','url("observatory/img/'+route.image+'.webp")');
+    if(!gardenFrom){
+      link.href=gardenUrl(last);
+      $('gardenPlay').textContent=last?'Продолжить игру · Глава '+route.chapter:'Играть в квест по биологии';
+      return;
+    }
+    const key='__garden'+n;
+    $('gardenChapter').textContent='Нулевой сад · Глава '+route.chapter;
+    $('gardenSubject').textContent=route.subject;
+    $('gardenReturn').href=gardenUrl(n);
+    $('gardenReturn').textContent=gardenAtlas?'Вернуться в атлас':'Вернуться в игру';
+    $('gardenStart').textContent=loadSavedSession('garden')?.key===key?'Продолжить тренировку':'Решить 5 вопросов';
+    return key;
+  }
+  function startGarden(n){
+    const key='__garden'+n, route=gardenRoutes[n];
+    if(!user||!route)return;
+    if(loadSavedSession('garden')?.key===key)return resumeSession('garden');
+    const title='Нулевой сад · '+route.subject;
+    if(!okToReplace(key,title))return;
+    // Сначала ещё не встречавшиеся вопросы, затем те, что решали давнее всего.
+    const latest=latestByQ();
+    const pool=route.parts.flatMap(([chapter,count])=>{
+      let qs=QUIZ[chapter].questions.filter(counted);
+      if(chapter==='ch8')qs=qs.filter(q=>/пищевод|ротовая полость|желуд|пищеварен|всасыван|кишечник/.test(q.topic));
+      return shuffle(qs).sort((a,b)=>(latest[a.id]?.t||0)-(latest[b.id]?.t||0)).slice(0,count);
+    });
+    session=makeSession(key,title,pool,pool.length);
+    beginSession(null,'quizStart');
+  }
+  if(gardenFrom){
+    $('loginTitle').textContent=gardenRoutes[gardenFrom].subject;
+    $('loginHelp').textContent='Введите имя для тренировки по главе из «Нулевого сада». Пять вопросов и разбор ответов. Прогресс сохранится в этом браузере.';
+    $('gardenLogin').hidden=false;
+    $('gardenLoginBack').href=gardenUrl(gardenFrom);
+    $('gardenStart').onclick=()=>startGarden(gardenFrom);
   }
 
   // ---- Эхо занятия: отложенная проверка верных ответов через 7 и 21 день ----
@@ -1958,11 +2063,12 @@
 
     const v=document.getElementById('rVerdict');
     const L=LABELS.find(l=>pct>=l.min)||{};
+    const garden=gardenChapter(s.key);
     const anyGuess=first.some(x=>x.a&&s.questions[x.i].conf==='guess');
     v.textContent=s.practice?'Исправлено '+correct+' из '+first.length+'. Проверка — в повторении, не раньше завтра'
       :s.key==='__review'?'Вспомнили после паузы '+correct+' из '+first.length+(correct<first.length?'. Ошибки вернутся завтра':anyGuess?'. Угаданные вернутся завтра':'')
       :s.echo?'Вспомнили через '+(s.echo==='d21'?'три недели ':'неделю ')+correct+' из '+first.length+(correct<first.length?'. Ошибки вернутся завтра — в повторении':anyGuess?'. Угаданные вернутся в повторении':'')
-      :s.key==='__mixed'?(L.mixed||L.label||''):(L.label||'');
+      :garden?'Тренировка завершена':s.key==='__mixed'?(L.mixed||L.label||''):(L.label||'');
     v.className='verdict '+(neutral?'neutral':pct>=70?'good':'mid');
     document.getElementById('rSum').textContent=s.title;
 
@@ -1980,7 +2086,7 @@
     $('rStats').innerHTML=lines.map(esc).join('<br>');
     renderLessonResults(s);
 
-    say($('rSupport'),'chapterComplete');
+    if(garden)clearSay($('rSupport'));else say($('rSupport'),'chapterComplete');
     // главное действие после итогов — добрать ошибки и угаданные, а не пройти всё заново:
     // повторное прохождение сразу после разбора проверяет узнавание вариантов, а не память
     const fixIds=[...new Set(first.filter(x=>!x.a||s.questions[x.i].conf==='guess').map(x=>s.questions[x.i].id))].filter(id=>qLookup[id]);
@@ -1997,6 +2103,12 @@
       if(ids.length){try{localStorage.setItem(fixKey(),JSON.stringify({ids,base:fixBase(ids),t:Date.now()}));}catch(e){}}
       else clearFix();
     }
+    const back=garden||gardenFrom;
+    $('gardenResult').hidden=!back;
+    if(back){
+      $('gardenResult').href=gardenUrl(back);
+      $('gardenResult').textContent=gardenAtlas&&back===gardenFrom?'Вернуться в атлас':'Вернуться в игру';
+    }
     const fb=$('fixBtn'), rt=$('retryBtn'), dueNow=user?srsDue().length:0;
     fb.style.display=fixIds.length?'':'none';
     // название — как у самой сессии: «повторить» путалось бы с «Повторением», которое идёт в зачёт
@@ -2011,7 +2123,7 @@
       // эхо и новые вопросы занятия не перепроходят: повтор сразу после пояснений проверял бы узнавание, а не память
       rt.style.display='none'; rt.className='cta secondary'; fb.className='cta';
     } else {
-      rt.textContent=s.key==='__mixed'?'⏱ Ещё одна разминка':TOPICS_[s.key]?'↻ Пройти занятие заново':'↻ Пройти главу заново'; rt.style.display='';
+      rt.textContent=garden?'Ещё 5 вопросов':s.key==='__mixed'?'⏱ Ещё одна разминка':TOPICS_[s.key]?'↻ Пройти занятие заново':'↻ Пройти главу заново'; rt.style.display='';
       rt.className='cta'+(fixIds.length?' secondary':''); fb.className='cta';
     }
     // главная кнопка — выше второстепенной, и Tab доходит до неё первой
@@ -2160,7 +2272,7 @@
   // при возврате в меню фокус — на первое действие, а не в скрытый экран
   function focusMenu(){
     // на главной — первый пункт плана на сегодня (он же главная кнопка), иначе первый режим
-    const f=menuPage==='hub'?(document.querySelector('#hubView .trow.main')||$('modeTopic'))
+    const f=menuPage==='hub'?(gardenFrom?$('gardenStart'):document.querySelector('#hubView .trow.main')||$('modeTopic'))
       :{chapters:$('chaptersBack'),topics:$('topicsBack')}[menuPage];
     if(f)f.focus({preventScroll:true});
   }
@@ -2350,7 +2462,7 @@
   }
   // ---- Резервная копия ----
   function backupData(){
-    const sess={}; ['main','side'].forEach(sl=>{const d=loadSavedSession(sl); if(d)sess[sl]=d;});
+    const sess={}; slots.forEach(sl=>{const d=loadSavedSession(sl); if(d)sess[sl]=d;});
     let fix=null; try{fix=JSON.parse(localStorage.getItem(fixKey())||'null');}catch(e){}
     const data={app:'bio-quiz-backup', v:1, name:user.name, savedAt:new Date().toISOString(),
       best:user.best, history:user.history, srs:user.srs, sessions:sess, fix};
@@ -2379,7 +2491,7 @@
     const ok=saveUser();
     if(d.game) G('merge',d.game,d.gamePack);
     // незавершённые прохождения из копии — только в своё и только в пустое место
-    ['main','side'].forEach(sl=>{const x=d.sessions&&d.sessions[sl];
+    slots.forEach(sl=>{const x=d.sessions&&d.sessions[sl];
       if(x&&x.v===1&&x.key){const home=slotOf(x.key); if(!loadSavedSession(home)){try{localStorage.setItem(sessKey(home),JSON.stringify(x));}catch(e){}}}});
     return {added,srsN,ok};
   }
@@ -2424,11 +2536,14 @@
   };
   $('resumeBtn').onclick=()=>resumeSession('main');
   $('resumeSideBtn').onclick=()=>resumeSession('side');
+  $('resumeGardenBtn').onclick=()=>resumeSession('garden');
   $('fixMenuBtn').onclick=()=>startFix(true);
   $('homeBtn').onclick=()=>{window.scrollTo({top:0});show('menu');focusMenu();};
   $('retryBtn').onclick=()=>{
     if(!session)return;
-    if(session.key==='__mixed') startMixed();
+    const n=gardenChapter(session.key);
+    if(n) startGarden(n);
+    else if(session.key==='__mixed') startMixed();
     else if(session.key==='__review'||session.key==='__fix') startReview();
     else if(TOPICS_[session.key]) startTopic(session.key);
     else {startQuiz(session.key); say($('flowSupport'),'retry');}
@@ -2446,7 +2561,7 @@
   $('restoreFile').onchange=e=>{const f=e.target.files&&e.target.files[0]; e.target.value=''; if(f)restoreFromFile(f);};
   $('clearHistBtn').onclick=()=>{
     if(confirm('Удалить всю историю ответов, лучшие результаты, очередь повторения и незавершённые прохождения для «'+user.name+'»? Это нельзя отменить — если нужно, сначала сохраните резервную копию.')){
-      user.history=[]; user.best={}; user.srs={}; saveUser(); clearSavedSession('main'); clearSavedSession('side'); clearFix(); session=null; renderDash();
+      user.history=[]; user.best={}; user.srs={}; saveUser(); slots.forEach(clearSavedSession); clearFix(); session=null; renderDash();
     }
   };
   function keepStorage(){try{const st=navigator.storage; if(st&&st.persisted&&st.persist)st.persisted().then(p=>{if(!p)return st.persist();}).catch(()=>{});}catch(e){}}
@@ -2465,7 +2580,7 @@
     if(!user||!e.key)return;
     // если прохождение из того же места продолжили, завершили или заменили в другой вкладке,
     // здесь останавливаемся — две вкладки по одной сессии записали бы каждый ответ дважды
-    if(e.key===sessKey('main')||e.key===sessKey('side')){
+    if(slots.some(slot=>e.key===sessKey(slot))){
       if(session&&!session.finished&&quizEl.style.display==='block'&&e.key===sessKey(slotOf(session.key))){
         session.finished=true; sessionSaved=false;
         show('menu'); window.scrollTo({top:0});
@@ -2473,6 +2588,7 @@
       } else if(menu.style.display==='block') renderMenu();
       return;
     }
+    if(e.key==='zero-garden.lastChapter'){if(menu.style.display==='block')renderGarden();return;}
     if(e.key===fixKey()){ if(menu.style.display==='block') renderMenu(); return; }
     if(e.key==='zero-garden.trove.v1:'+user.name){refreshCabinet();return;}
     // игровые данные и пакет героев изменены в другой вкладке

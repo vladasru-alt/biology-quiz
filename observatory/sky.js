@@ -1,5 +1,5 @@
 // Дополнительные маршруты открываются поверх игры и не меняют её сюжетные звёзды.
-window.createAtlas=({show,btn,group,p,feedback,escaped,mix,recordAnswer,sheet,chapterId,menu,close})=>{
+window.createAtlas=({show,btn,group,p,feedback,escaped,mix,recordAnswer,sheet,chapterId,menu,close,trainerButton})=>{
  const model=window.SkyProgress,bank=window.SkyBank;
  if(!bank||!model)return null;
  const user=()=>window.Trove?.user()||'';
@@ -77,7 +77,7 @@ window.createAtlas=({show,btn,group,p,feedback,escaped,mix,recordAnswer,sheet,ch
      ${btn(symbol(8)+`<span><strong>Комета дня · ${s.today.length}/5</strong><small>${finished(s,daily)?'Сегодня подсказки бесплатны':'Пять вопросов на сегодня'}${s.streak?' · Дней подряд '+s.streak:''}</small></span><b>›</b>`,()=>map(8),'sky-day','data-orbit="8"')}
      ${order.map(section).join('')}
      ${p('Выбери любое созвездие. Звёзды атласа и звёзды сюжета собираются отдельно.')}
-     ${group(btn('В меню',menu),btn('Вернуться в игру',close))}
+     ${group(trainerButton(true),btn('В меню',menu),btn('Вернуться в игру',close))}
    </div>`,'Нулевой сад · '+escaped(user()||'Гость'),'stars')
  }
  function collection(){

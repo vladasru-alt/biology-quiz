@@ -131,7 +131,7 @@
      s.companion<0&&s.pets.some(v=>v>0)?row(animal(s.pets.findIndex(v=>v>0),1),'Выбери спутника','Возьми малыша в приключение','animals'):
      row(item(0),'Мастерская','Собрано артефактов · '+totals(s.built)+' из 12','items');
    const onward=Math.max(0,s.finished.indexOf(false));
-   const link=game?(location.protocol==='file:'?'':act('trainer','Перейти в тренажёр',0,true,'outline')):
+   const link=game?(document.getElementById('trainer')?act('trainer','Перейти в тренажёр',0,true,'outline'):''):
      act('go','В игру · '+chapters[onward],onward,true,'outline');
    return title('Нулевой сад · '+html(name||'Гость'),'Кабинет коллекций')+desk(s)+suggest+
      button('guide',chest([3,5,10].indexOf(goal))+`<span><b>${['Бронзовый','Серебряный','Золотой'][[3,5,10].indexOf(goal)]} сундук · ${step}/${goal}</b>
@@ -310,7 +310,7 @@
    if(k==='close'){cabinet.close();return}
    if(Object.hasOwn(views,k)){show(k,i);return}
    if(k==='go'){go(i);return}
-   if(k==='trainer'){location.assign(new URL('../',base).href);return}
+   if(k==='trainer'){document.getElementById('trainer')?.click();return}
    if(k==='symbol'){
      if(i===sequence[puzzle]){puzzle++;notes=''}
      else{puzzle=0;notes='Свет погас. Начни снова с солнечного диска.'}
