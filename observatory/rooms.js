@@ -28,6 +28,7 @@ function makeWorld(interact,talk){
   let room='hall', scale, offset=0, range=0, followed=true, dest=null, pan=null, drag=null, reduced=quiet;
   const hero={x:212,y:222,d:'front'},cat={x:246,y:223,d:'front'};
   const pressed=new Set(),keys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD'];
+  const cabinetOpen=()=>el('collectionCabinet')?.open;
   function position(px){
     offset=clamp(px,0,range);
     world.style.transform=`translate3d(${-Math.round(offset)}px,0,0)`;
@@ -114,7 +115,7 @@ function makeWorld(interact,talk){
     if(near)go(near[0]);else walk(x,y);
   },true);
   function key(e){
-    if(el('dialog').open||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(el('dialog').open||cabinetOpen()||e.altKey||e.ctrlKey||e.metaKey)return;
     if(keys.includes(e.code)){
       e.preventDefault();pressed.add(e.code);dest=pan=null;followed=true;
     }else if(e.code==='KeyE'||(e.code==='Space'&&!e.target.closest('button'))){
@@ -161,11 +162,20 @@ function makeWorld(interact,talk){
     return walked;
   }
   const dust=Array.from({length:65},(_,i)=>[Math.random()*480,Math.random()*195+24,i*.91]);
-  let last=0;
+  let last=0,petX,petY;
+  // Спутник держится у свободного плеча. Вблизи края комнаты оставляем его в кадре.
+  function placePet(){
+    const side=hero.x<48?1:hero.x>432?-1:cat.x>hero.x?-1:1;
+    const x=Math.round(hero.x+28*side),y=Math.round(hero.y-37);
+    if(x!==petX)world.style.setProperty('--pet-x',x/4.8+'%');
+    if(y!==petY)world.style.setProperty('--pet-y',y/2.7+'%');
+    petX=x;petY=y
+  }
   function frame(ms){
     requestAnimationFrame(frame);
     const dt=min(.05,(ms-last)/1000);
     if(dt<.023)return;last=ms;
+    if(cabinetOpen())return;
     const t=reduced?0:ms/1000;
     const walking=!el('dialog').open&&move(dt);
     const dx=hero.x-cat.x,dy=hero.y+2-cat.y,dist=Math.hypot(dx,dy),follows=dist>29;
@@ -180,6 +190,7 @@ function makeWorld(interact,talk){
       }
     }
     el('cat').style.left=(cat.x/4.8)+'%';el('cat').style.top=((cat.y-9)/2.7)+'%';
+    placePet();
     layer.setTransform(2,0,0,2,0,0);layer.clearRect(0,0,480,270);
     for(const [x,y,p] of dust){
       const a=(1+Math.sin(p*2+t*1.7))*.41;

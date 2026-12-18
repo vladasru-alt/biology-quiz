@@ -33,11 +33,11 @@ small,.eyebrow{letter-spacing:.16em;color:var(--gold);font-size:11px;font-weight
 #edges button{position:absolute;top:60%;color:#ffe5ba;width:44px;height:62px;display:grid;place-items:center;z-index:2;text-shadow:0 1px 2px black;background:linear-gradient(90deg,#0d0e23dc,transparent);border-radius:0px 20px 20px 0}
 #edges button[hidden]{display:none}
 #edges #right{right:0;background:linear-gradient(-90deg,#0d0e23dc,transparent);border-radius:20px 0 0 20px}
-header,#controls{position:absolute;left:max(var(--gap),env(safe-area-inset-left));right:max(var(--gap),env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none;z-index:3}
-header button,#controls button{pointer-events:auto}
-header{top:calc(var(--gap) + var(--safeT))}
+:where(#game) header,#controls{position:absolute;left:max(var(--gap),env(safe-area-inset-left));right:max(var(--gap),env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none;z-index:3}
+:where(#game) header button,#controls button{pointer-events:auto}
+:where(#game) header{top:calc(var(--gap) + var(--safeT))}
 #controls{bottom:calc(var(--gap) + var(--safeB));align-items:end}
-#location,.tools,#quest,nav,nav button{display:flex;align-items:center}
+#location,.tools,#quest,:where(#game) nav,:where(#game) nav button{display:flex;align-items:center}
 #location,#quest{text-align:left;gap:13px}
 #location{filter:drop-shadow(0 2px 3px #030411);background:linear-gradient(90deg,#0a0c20bd,transparent);border-radius:40px;padding-right:24px}
 #location strong,#goal{display:block;line-height:1.16;font:600 clamp(20px,3.1vmin,32px)/1.2 Georgia,serif}
@@ -47,21 +47,21 @@ header{top:calc(var(--gap) + var(--safeT))}
 #emblem svg{width:clamp(40px,6.4vmin,68px);height:auto}
 .tools{gap:10px}
 .tools button,#close{color:var(--gold);display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:#121329e8;border:1px solid #d6ab6c99;box-shadow:0 3px 0 #070b17a6,inset 0 0 0 3px #20213d}
-nav,#quest{border:1px solid #c49c66;box-shadow:0 5px 17px #03000a85,inset 0 0 0 3px #171628,inset 0 0 0 4px #e2ae612b;background:linear-gradient(160deg,#292745fa,#151427fa 85%);border-radius:18px}
-nav{padding:6px}
-nav button{position:relative;flex-direction:column;justify-content:center;width:clamp(66px,9vmin,99px);gap:5px;height:65px;border-radius:12px;color:#ffda93;font-size:13px;font-weight:500}
-nav button span{color:#fff0d5;line-height:1.15}
-nav button + button:before{content:"";position:absolute;top:12%;bottom:12%;left:0;width:1px;background:linear-gradient(transparent,#ba976888,transparent)}
-nav button svg{width:29px;height:29px}
-nav button i{position:absolute;right:12%;top:3px;background:#9a5041;border:1px solid #edb370;border-radius:50%;color:white;font-size:11px;font-style:normal;min-width:17px;line-height:15px}
+:where(#game) nav,#quest{border:1px solid #c49c66;box-shadow:0 5px 17px #03000a85,inset 0 0 0 3px #171628,inset 0 0 0 4px #e2ae612b;background:linear-gradient(160deg,#292745fa,#151427fa 85%);border-radius:18px}
+:where(#game) nav{padding:6px}
+:where(#game) nav button{position:relative;flex-direction:column;justify-content:center;width:clamp(66px,9vmin,99px);gap:5px;height:65px;border-radius:12px;color:#ffda93;font-size:13px;font-weight:500}
+:where(#game) nav button span{color:#fff0d5;line-height:1.15}
+:where(#game) nav button + button:before{content:"";position:absolute;top:12%;bottom:12%;left:0;width:1px;background:linear-gradient(transparent,#ba976888,transparent)}
+:where(#game) nav button svg{width:29px;height:29px}
+:where(#game) nav button i{position:absolute;right:12%;top:3px;background:#9a5041;border:1px solid #edb370;border-radius:50%;color:white;font-size:11px;font-style:normal;min-width:17px;line-height:15px}
 #quest{min-height:79px;max-width:460px;padding:12px 17px 12px 19px;min-width:315px;gap:14px}
 #goal{font-size:clamp(18px,2.55vmin,25px);color:var(--gold)}
 #hint{font-size:clamp(14px,1.8vmin,17px);display:block;margin-top:4px;line-height:1.3}
 #quest .go{margin-left:auto;color:var(--gold)}
 #seal svg{width:38px;height:38px;transform:rotate(-9deg);filter:drop-shadow(0 2px 3px #060819)}
-dialog{--pad:clamp(18px,4vmin,32px);position:fixed;color:var(--text);background:linear-gradient(150deg,#292846,#191a30 45%,#14162a);border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 80px #030414a6,inset 0 0 0 4px #18182d,inset 0 0 0 5px #87624265;width:min(520px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - var(--safeT) - var(--safeB) - 22px);overflow:hidden;padding:0;margin:auto}
-dialog[open]{animation:enter .2s ease-out;display:flex}
-dialog::backdrop{background:#06091bb3;backdrop-filter:blur(4px)}
+#dialog{--pad:clamp(18px,4vmin,32px);position:fixed;color:var(--text);background:linear-gradient(150deg,#292846,#191a30 45%,#14162a);border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 80px #030414a6,inset 0 0 0 4px #18182d,inset 0 0 0 5px #87624265;width:min(520px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - var(--safeT) - var(--safeB) - 22px);overflow:hidden;padding:0;margin:auto}
+#dialog[open]{animation:enter .2s ease-out;display:flex}
+#dialog::backdrop{background:#06091bb3;backdrop-filter:blur(4px)}
 #sheet{padding:var(--pad);width:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#957653 transparent}
 #close{position:absolute;right:10px;top:10px;background:#1a1931f7;z-index:3;box-shadow:none;border:0;border-radius:50%}
 .eyebrow{display:flex;align-items:center;gap:7px;line-height:1.25;padding-right:36px;letter-spacing:.12em}
@@ -103,11 +103,11 @@ b{color:#ffe0a4}
 .count .ok{color:var(--mint)}
 @keyframes float{50%{transform:translateY(-5px)}}
 @keyframes enter{from{opacity:.15;transform:translateY(15px)}}
-@media(hover:hover){.poi:hover .tag{opacity:1}.poi:hover .mark{scale:1.15}button:hover:not(:disabled){filter:brightness(1.16)}nav button:hover{background:#ffffff0a}}
+@media(hover:hover){.poi:hover .tag{opacity:1}.poi:hover .mark{scale:1.15}button:hover:not(:disabled){filter:brightness(1.16)}:where(#game) nav button:hover{background:#ffffff0a}}
 @media (max-aspect-ratio: 11/10){
  #view{top:calc(var(--safeT) + 62px);bottom:calc(var(--safeB) + 159px)}
  #view:after{background:linear-gradient(180deg,#11132688,transparent 14%,transparent 83%,#1113269b)}
- header{top:calc(var(--safeT) + 12px);left:18px;right:14px}
+ :where(#game) header{top:calc(var(--safeT) + 12px);left:18px;right:14px}
  #location{gap:11px;padding-right:0}
  #location small{font-size:10px}
  #location strong{font-size:clamp(19px,4.8vw,27px)}
@@ -119,12 +119,12 @@ b{color:#ffe0a4}
  #quest #hint{font-size:clamp(14px,3.7vw,18px)}
  #seal svg{width:32px}
  #controls nav{background:none;box-shadow:none;border:none;padding:0 0 2px;justify-content:space-evenly}
- nav button{width:25%;height:65px}
- nav button i{right:calc(50% - 26px)}
+ :where(#game) nav button{flex:1;min-width:0;height:65px}
+ :where(#game) nav button i{right:calc(50% - 26px)}
  #notice{top:10%}
 }
 @media (max-width:540px) and (orientation:portrait){
- dialog{width:100%;border-radius:24px 24px 0 0;margin:auto 0 0;max-height:calc(100dvh - var(--safeT) - 12px)}
+ #dialog{width:100%;border-radius:24px 24px 0 0;margin:auto 0 0;max-height:calc(100dvh - var(--safeT) - 12px)}
  #sheet{padding:22px 20px max(24px,calc(var(--safeB) + 14px))}
  .buttons .action{min-height:51px}
 }
@@ -132,12 +132,12 @@ b{color:#ffe0a4}
  :root{--gap:9px}
  #location small{display:none}
  #location{gap:8px}
- header{padding-left:6px}
+ :where(#game) header{padding-left:6px}
  .tools button{width:44px;height:44px}
- nav{padding:3px}
- nav button{width:48px;height:46px}
- nav button svg{width:24px}
- nav button span{position:absolute;width:1px;height:1px;overflow:hidden}
+ :where(#game) nav{padding:3px}
+ :where(#game) nav button{width:48px;height:46px}
+ :where(#game) nav button svg{width:24px}
+ :where(#game) nav button span{position:absolute;width:1px;height:1px;overflow:hidden}
  #quest{min-height:54px;padding:7px 11px;min-width:235px;gap:8px}
  #quest .go{display:none}
  #seal svg{width:26px}
@@ -160,13 +160,13 @@ b{color:#ffe0a4}
 .room.here{border-color:#ffda95;color:var(--gold)}
 .eq>span{white-space:nowrap}
 .illustration:has([aria-label^='Клетка']){cursor:pointer}
-@media(max-height:680px) and (orientation:portrait){#view{bottom:calc(var(--safeB) + 134px)}#quest{padding:8px;min-height:65px}nav button{height:53px}nav button svg{width:24px;height:24px}#controls{gap:3px}}
+@media(max-height:680px) and (orientation:portrait){#view{bottom:calc(var(--safeB) + 134px)}#quest{padding:8px;min-height:65px}:where(#game) nav button{height:53px}:where(#game) nav button svg{width:24px;height:24px}#controls{gap:3px}}
 #view{overflow:clip}
 #edges button.hot{color:#fff5bc;background:linear-gradient(90deg,#ca7922ba,transparent)}
 #edges #right.hot{background:linear-gradient(-90deg,#ca7922ba,transparent)}
 #edges button.hot svg{filter:drop-shadow(0 0 4px #ffc84f)}
 #sheet{overflow-wrap:anywhere}
-@media(max-width:390px){#location{background:none;gap:9px}#location strong{font-size:18px;white-space:nowrap}header{gap:4px;left:13px;right:9px}.tools{gap:5px}#emblem svg{width:33px}}
+@media(max-width:390px){#location{background:none;gap:9px}#location strong{font-size:18px;white-space:nowrap}:where(#game) header{gap:4px;left:13px;right:9px}.tools{gap:5px}#emblem svg{width:33px}}
 @media(max-width:355px){#location strong{font-size:17px}#location small{letter-spacing:.1em;font-size:9px}#location{padding-right:0}#goal{font-size:16px}#quest #hint{font-size:13px}}
 .track{display:flex;justify-content:space-between;gap:6px;margin-top:20px}
 .track span{display:grid;place-items:center;background:#111326;border:1px solid #565471;border-radius:9px;flex:1;height:52px;color:#c9c6e0}
@@ -178,7 +178,7 @@ b{color:#ffe0a4}
 @media(max-height:530px) and (min-aspect-ratio:11/10){#location small{display:block;font-size:9px;letter-spacing:.08em}#location strong{font-size:18px}}
 /* Повернув телефон, можно видеть прибор и кнопки в одном окне. */
 @media (min-width:580px) and (max-height:530px) and (orientation:landscape){
- dialog:has(#sheet>.illustration){width:min(890px,calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 22px))}
+ #dialog:has(#sheet>.illustration){width:min(890px,calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 22px))}
  #sheet:has(>.illustration){display:grid;grid-template-columns:43% 1fr;grid-auto-rows:max-content;gap:7px 20px;align-content:center;align-content:safe center;padding:16px 59px 18px 23px;font-size:15px;line-height:1.32}
  #sheet:has(>.illustration)>*{grid-column:2;margin:0}
  #sheet:has(>.illustration)>.eyebrow{grid-area:1/1}
@@ -210,7 +210,7 @@ b{color:#ffe0a4}
 
 .illustration svg.interactive{cursor:pointer;touch-action:manipulation}
 @media (min-width:590px) and (max-height:530px) and (orientation:landscape){
- dialog:has(.sun-eq){width:min(890px,calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 22px))}
+ #dialog:has(.sun-eq){width:min(890px,calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 22px))}
  #sheet:has(.sun-eq){display:grid;grid-template-columns:1fr 1.1fr;gap:7px 20px;align-content:safe center;font-size:15px;line-height:1.3;padding:14px 22px}
  #sheet:has(.sun-eq)>*{margin:0;grid-column:1}
  #sheet:has(.sun-eq) h1{font-size:23px}
@@ -281,3 +281,22 @@ b{color:#ffe0a4}
  .island #location small{letter-spacing:.02em}
 }
 @media(max-width:355px){.island .grid .action{font-size:13px}}
+
+/* Пятая кнопка в панели действий и помощь из коллекций. */
+#cabinet svg,.action.cabinet-link svg{filter:drop-shadow(0 0 4px #9bfadc38)}
+.action.cabinet-link{color:#eafff9;border-color:#7bbfb2;background:linear-gradient(135deg,#23414e,#272e48)}
+.star-tools{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.star-tools .action{flex:1 1 115px;padding:7px 4px;min-height:46px;font-size:13px;border-color:#b18a58;background:#332d43}
+.star-tools strong{display:block;color:#ffe5a5;font-size:14px;margin-bottom:2px}
+.star-tip{font-size:15px;line-height:1.42;border-left:3px solid var(--gold);border-radius:8px;padding:10px 12px;background:#4c394d;color:#fff1d8}
+@media(max-width:355px){
+ #controls nav button{font-size:12px}
+}
+@media(max-width:640px) and (min-aspect-ratio:11/10){
+ #controls{gap:6px}
+ #controls nav button{width:44px}
+ #quest{min-width:0;flex:1;overflow-wrap:anywhere}
+}
+@media(max-width:500px) and (min-aspect-ratio:11/10){
+ #quest #seal{display:none}
+}

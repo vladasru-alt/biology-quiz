@@ -5,17 +5,17 @@ const pack=process.argv[2]?JSON.parse(fs.readFileSync(process.argv[2],'utf8')):n
 if(pack&&(pack.app!=='bio-quiz-game-pack'||pack.v!==1||!pack.names?.guide||!pack.names?.cat))throw Error('Неверный пакет героев');
 const target=path.join(__dirname,'../private',pack?'Нулевой сад.html':'Обсерватория.html');
 fs.mkdirSync(path.dirname(target),{recursive:true});
-// Файлы рисунков перечислены один раз в rooms.js. В автономной версии подставляем их содержимое.
-const inlineImages=script=>script.replace(/'img\/([a-z]+\.webp)'/g,(_,file)=>{
+// Файлы рисунков перечислены один раз в rooms.js и cabinet.js. В автономной версии подставляем их содержимое.
+const inlineImages=script=>script.replace(/'img\/([a-z0-9-]+\.webp)'/g,(_,file)=>{
   const data=fs.readFileSync(path.join(__dirname,'img',file));
   return "'data:image/webp;base64,"+data.toString('base64')+"'"
 });
 const safeJson=o=>JSON.stringify(o).replaceAll('<','\\u003c');
 const page=read('index.html')
- .replace(/<link href="style[.]css[?]v=\d+" rel="stylesheet">/,()=>'<style>'+read('style.css')+'</style>')
+ .replace(/<link href="(style|cabinet)[.]css[?]v=\d+" rel="stylesheet">/g,(_,base)=>'<style>'+read(base+'.css')+'</style>')
  .replace(/<script src="([\w.-]+)(?:\?v=\d+)?"><\/script>/g,(_,file)=>{
    let script=read(file);
-   if(file==='rooms.js')script=inlineImages(script);
+   if(file==='rooms.js'||file==='cabinet.js')script=inlineImages(script);
    if(file==='cast.js'&&pack)script='window.EpisodePack='+safeJson(pack)+';\n'+script;
    return '<script>\n'+script+'\n</script>';
  });

@@ -1,0 +1,353 @@
+// Общая витрина игры и тренажёра. Все действия с инвентарём выполняет Trove.
+(()=>{
+ 'use strict';
+ const T=window.Trove, data=window.GardenCollection;
+ if(!T||!data)return;
+ const {pets,artifacts,relics,numbers,chapters,memories}=data;
+ const base=document.currentScript.src||location.href;
+ const game=document.getElementById('world');
+ const pictures=['img/beasts0.webp','img/beasts1.webp','img/beasts2.webp','img/beasts3.webp',
+    'img/relics.webp','img/loot.webp','img/refuge.webp','img/heart.webp'];
+ const skin=(node,i)=>node.style.setProperty('--zc'+i,'url("'+new URL(pictures[i],base).href+'")');
+ const cabinet=document.createElement('dialog');
+ cabinet.id='collectionCabinet';
+ cabinet.setAttribute('aria-label','Кабинет коллекций');
+ document.body.append(cabinet);
+ const $=s=>cabinet.querySelector(s);
+ const html=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const totals=a=>a.filter(Boolean).length;
+ const paths={
+   home:'M3 21V11a9 9 0 0 1 18 0v10H3M7 21V11a5 5 0 0 1 10 0v10M12 6v15M7 13h10',
+   animals:'M8 13q4-6 8 0c8 9-1 7-4 6s-12 4-4-6ZM5 9c-1-4-5-3-3 1s4 3 3-1ZM11 5c0-5-5-4-4 1s4 4 4-1ZM17 6c1-5-4-6-4-1s3 6 4 1ZM22 10c2-4-2-5-3-1s1 5 3 1Z',
+   items:'M2 9l5-6h10l5 6-10 13ZM2 9h20M12 22 8 9l4-6 4 6-4 13',
+   legends:'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z',
+   close:'M6 6l12 12M18 6 6 18',back:'M14 5l-7 7 7 7',next:'M10 5l7 7-7 7',
+   dust:'M9 4Q9 13 1 13Q9 13 9 22Q9 13 17 13Q9 13 9 4M18 1q0 5-4 5 4 0 4 5 0-5 4-5-4 0-4-5',
+   crystal:'M11 2h2l6 7-3 10-5 3-6-5 1-9ZM11 2 9 12l2 10M6 8l3 4 10-3',
+   fire:'M13 2c-1 7 10 9 6 16-4 7-17 4-14-6l3-4 1 5q4-5 4-11ZM12 13c2 4 5 6 0 9q-4-2 0-9Z',
+   help:'M22 12a10 10 0 1 0-20 0 10 10 0 0 0 20 0ZM9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3v.2'
+ };
+ const icon=k=>`<svg class="zc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+ const button=(action,label,cls='',i='',attr='')=>`<button type="button" class="zc-${cls}" data-z="${action}" data-i="${i}" ${attr}>${label}</button>`;
+ const act=(action,label,i,enabled=true,cls='primary')=>button(action,label,cls,i,enabled?'':'disabled');
+ const copy=t=>`<p>${t}</p>`;
+ const title=(sub,t)=>`<div class="zc-kicker">${sub}</div><h2>${t}</h2>`;
+ const row=(a,b,c,k,i)=>button(k,a+`<span><b>${b}</b><span>${c}</span></span>`+icon('next'),'row',i);
+ const art=(sheet,col,r=0,cls='')=>{
+   const rows=sheet===5?2:sheet===4?4:3;
+   return `<span class="zc-sprite ${cls}" aria-hidden="true" style="background-image:var(--zc${sheet});background-size:400% ${rows*100}%;background-position:${col*100/3}% ${r*100/(rows-1)}%"></span>`
+ };
+ const item=(i,cls)=>art(4,i%4,Math.floor(i/4),cls);
+ const egg=(i,cls)=>art(5,[0,1,0,2,2,0,3,0,2,1,1,2,1,3,3,3][i],0,cls);
+ const animal=(i,stage,cls)=>stage===0?egg(i,cls):art(Math.floor(i/4),i%4,Math.max(0,stage-1),cls);
+ const stages=['Яйцо','Малыш','Подросток','Хранитель'];
+ const chest=(i,cls)=>art(5,i,1,cls);
+ const chapter=i=>'Глава '+numbers[i]+' · '+chapters[i];
+ const all=s=>s.relics.every(Boolean);
+ const ready=(s,i)=>!s.relics[i]&&s.finished[i]&&s.stars[i];
+ const tabs={home:'Кабинет',animals:'Существа',items:'Артефакты',legends:'Реликвии'};
+ let name='',page='home',n=0,panel='',notes='',puzzle=0;
+ const layer=()=>document.getElementById('dialog')?.open?document.getElementById('dialog'):document.body;
+ let toast,hideTimer;
+ function notify(message,sprite='',sheet=5){
+   if(cabinet.open)return;
+   if(!toast){
+     toast=document.createElement('div');toast.className='zc-toast';toast.setAttribute('role','status')
+   }
+   if(sprite)skin(toast,sheet);
+   layer().append(toast);
+   toast.innerHTML=sprite+'<span>'+message+'</span>';
+   clearTimeout(hideTimer);
+   hideTimer=setTimeout(()=>toast.remove(),sprite?3300:1750)
+ }
+ function answer(opts){
+   const r=T.answer(opts);
+   if(!r)return null;
+   if(r.saved){notify('Часы сохранили серию · '+r.streak,item(1),4);return r}
+   const prizes=['+'+r.dust+' ✧'];
+   if(r.crystals)prizes.push('+1 кристалл');
+   if(r.egg>=0)prizes.push('Яйцо · '+pets[r.egg][0]);
+   if(r.artifact>=0)prizes.push('Фрагмент · '+artifacts[r.artifact][0]);
+   if(r.duplicate)prizes.push('Дубль в пыль');
+   const c=['bronze','silver','gold'].indexOf(r.chest);
+   if(c>=0)prizes.unshift(['Бронзовый','Серебряный','Золотой'][c]+' сундук');
+   const pic=c>=0?chest(c):r.egg>=0?egg(r.egg):r.artifact>=0?item(r.artifact):'';
+   notify(prizes.join(' · '),pic,c>=0||r.egg>=0?5:4);
+   return r
+ }
+ function companion(){
+   if(!game)return;
+   const s=T.state(),i=s.companion;
+   const old=game.querySelector('.zc-companion');
+   if(i<0){old?.remove();return}
+   const el=old||document.createElement('div');
+   el.className='zc-companion';el.setAttribute('aria-hidden','true');
+   el.innerHTML=animal(i,s.pets[i]);skin(el,Math.floor(i/4));
+   if(!old)game.append(el)
+ }
+ // Старые сохранения приключений общие на этом устройстве. Каждую такую награду
+ // переносим один раз. Новое прохождение явным образом выдаёт её текущему профилю.
+ const stamp=(what,id)=>'zero-garden.claim.'+(window.EpisodePack?'personal.':'')+what+'.'+id;
+ function award(what,id,legacy=false){
+   const k=stamp(what,id);
+   try{if(legacy&&localStorage.getItem(k))return false}catch{}
+   const success=T[what](id);
+   if(T.state().persistent)try{localStorage.setItem(k,'1')}catch{}
+   if(success&&!legacy){
+     if(what==='finish')notify('Яйцо хранителя · '+pets[id-1][0],egg(id-1));
+     else notify('Семь звёзд · Печать главы '+numbers[id-1],item(id+11),4)
+   }
+   return success
+ }
+ function sync(current,state){
+   if(!game)return;
+   adventures.forEach(({steps,questions},i)=>{
+     const id=i+1;
+     let s=current===id?state:null;
+     if(!s)try{s=JSON.parse(localStorage.getItem('zero-garden.episode'+id+'.v1'+(window.EpisodePack?'.personal':'')))}catch{}
+     if(s?.done?.[steps[2]]===true&&Array.isArray(s.history)&&steps.every(k=>s.history.includes(k)))award('finish',id,true);
+     if(Array.isArray(s?.stars)&&questions.length===7&&questions.every(q=>s.stars.includes(q.id)))award('seven',id,true)
+   });
+   companion()
+ }
+ function desk(s){
+   const i=s.companion>=0?s.companion:s.pets.findIndex(v=>v>=0);
+   const slots=[0,1,2].map(k=>{
+     const j=s.placed[k],full=j!==undefined;
+     return button(full?'artifact':'items',full?item(j):'+','slot',full?j:'',`aria-label="${full?artifacts[j][0]:'Поставить артефакт'}"`)
+   }).join('');
+   const pet=i<0?'':button('pet',animal(i,s.pets[i]),'friend',i,`aria-label="${pets[i][0]}"`);
+   return `<div class="zc-scene">${pet}${slots}${button(all(s)?'secret':'legends',s.crown?chest(3):icon('legends'),'portal','', 'aria-label="Тайная комната"')}
+     ${s.placed.includes(9)?'<span class="zc-leaves" aria-hidden="true">❧　 ❧　　　 ❧</span>':''}</div>`
+ }
+ function home(s){
+   const i=s.pets.indexOf(0),a=s.built.findIndex((v,j)=>!v&&s.parts[j]===T.need(j)),r=s.relics.findIndex((v,j)=>ready(s,j));
+   const step=s.streak%10,goal=step<3?3:step<5?5:10;
+   const suggest=r>=0?row(item(12+r),'Печати собраны',relics[r][0],'relic',r):
+     i>=0?row(egg(i),'Кто там стучит?',pets[i][0]+' · Вылупить яйцо','pet',i):
+     a>=0?row(item(a),'Все фрагменты найдены','Собрать · '+artifacts[a][0],'artifact',a):
+     all(s)?row(chest(3),'Сердце Нулевого сада',s.crown?'Вернуться в сад':'Открыть тайную комнату','secret'):
+     !s.correct?row(egg(3),'Первое яйцо ждёт','Ответь верно в игре или тренажёре','guide'):
+     s.companion<0&&s.pets.some(v=>v>0)?row(animal(s.pets.findIndex(v=>v>0),1),'Выбери спутника','Возьми малыша в приключение','animals'):
+     row(item(0),'Мастерская','Собрано артефактов · '+totals(s.built)+' из 12','items');
+   const onward=Math.max(0,s.finished.indexOf(false));
+   const link=game?(location.protocol==='file:'?'':act('trainer','Перейти в тренажёр',0,true,'outline')):
+     act('go','В игру · '+chapters[onward],onward,true,'outline');
+   return title('Нулевой сад · '+html(name||'Гость'),'Кабинет коллекций')+desk(s)+suggest+
+     button('guide',chest([3,5,10].indexOf(goal))+`<span><b>${['Бронзовый','Серебряный','Золотой'][[3,5,10].indexOf(goal)]} сундук · ${step}/${goal}</b>
+     <span class="zc-meter"><i style="width:${100*step/goal}%"></i></span><span>Осталось верных подряд · ${goal-step}</span></span>`+icon('help'),'row')+
+     `<div class="zc-stats">${[s.pets.filter(v=>v>=0).length,totals(s.built),totals(s.relics)].map((v,j)=>{
+       const k=['animals','items','legends'][j];
+       return button(k,icon(k)+`<b>${v}/${[16,12,4][j]}</b>${tabs[k]}`,'stat')
+     }).join('')}</div>`+
+     copy(!name?'Сейчас ты играешь как гость. Чтобы собирать вместе с тренажёром, выбери там профиль. У гостя отдельная коллекция.':'Находки из игры и тренажёра хранятся вместе в этом браузере.')+link
+ }
+ function grid(cells){return '<div class="zc-grid">'+cells.join('')+'</div>'}
+ function tile(k,i,pic,label,sub,off=false){
+   return button(k,pic+'<b>'+label+'</b><span>'+sub+'</span>','tile'+(off?' zc-locked':''),i)
+ }
+ function animals(s){
+   const cells=pets.map(([label],i)=>{
+     const stage=s.pets[i];
+     return tile('pet',i,animal(i,stage),label,stage<0?(i<4?'Глава '+numbers[i]:'В поиске'):s.companion===i?'С тобой':stages[stage],stage<0)
+   });
+   return title('Найдено · '+s.pets.filter(v=>v>=0).length+' из 16','Существа')+
+     copy('Четыре хранителя ждут в финалах глав. Остальные прячутся в яйцах за верные ответы.')+
+     grid(cells.slice(0,4))+grid(cells.slice(4))
+ }
+ function pet(s){
+   const [label,story]=pets[n],v=s.pets[n];
+   return title((n<4?'Глава '+numbers[n]:'Существо сада')+' · '+(v<0?'В поиске':stages[v]),label)+
+     `<div class="zc-show">${animal(n,v<0?0:v)}</div>`+
+     `<div class="zc-stages">${[0,1,2,3].map(j=>' <span class="'+(j===v?'zc-chosen':j>v?'zc-future':'')+'">'+animal(n,j)+stages[j]+'</span>').join('')}</div>`+
+     copy(v<0?(n<4?'Пройди до конца · '+chapter(n):'Ищи это яйцо среди наград. До гарантированного нового вида осталось верных ответов · '+(12-s.sinceEgg)):story)+
+     (v<0?(n<4?act('go',chapter(n),n):act('guide','Как найти яйцо?')):v===0?act('hatch','Вылупить яйцо',n):
+       (v<3?act('feed','Покормить · '+(s.crystals?'1 кристалл':T.cost.feed+' ✧'),n,s.crystals>0||s.dust>=T.cost.feed):'')+
+       act('equip',s.companion===n?'Оставить в кабинете':'Взять с собой',s.companion===n?-1:n,true,v<3?'outline':'primary')+
+       (s.companion===n?copy('Спутник путешествует с тобой во всех четырёх главах.'):'' ))
+ }
+ function items(s){
+   return title('Собрано · '+totals(s.built)+' из 12','Мастерская')+
+     copy('Собирай фрагменты за ответы или создавай их из пыли. На столе поместятся три артефакта.')+
+     grid(artifacts.map(([label],i)=>tile('artifact',i,item(i),label,s.placed.includes(i)?'На столе':s.built[i]?'Собран':
+       s.parts[i]===T.need(i)?'Собрать':s.parts[i]+' / '+T.need(i),s.parts[i]===0)))
+ }
+ function compass(s){
+   const missed=[0,0,0,0];
+   try{
+     const h=JSON.parse(localStorage.getItem('bio_user_'+name))?.history;
+     const last=new Set();
+     if(Array.isArray(h))for(const r of h.slice(-150).reverse()){
+       if(!r?.id||r.mode==='pre'||last.has(r.id))continue;
+       last.add(r.id);
+       const i=({ch4:0,ch9:0,t1:0,ch7:1,ch8:2,ch10:3})[String(r.id).split('-')[0]];
+       if(Number.isInteger(i)&&r.correct===false)missed[i]++
+     }
+   }catch{}
+   const v=Math.max(...missed),i=v?missed.indexOf(v):Math.max(0,s.relics.indexOf(false));
+   return copy(v?'Здесь больше всего недавних ошибок в тренажёре. Осталось исправить · '+v:
+      s.relics.every(Boolean)?'Все реликвии собраны. Вернёмся к началу?':'Здесь ещё можно найти реликвию.')+act('go',chapter(i),i)
+ }
+ function lab(){
+   const colors=['#fb7e96','#b79af9','#69bbff'],values=['красный','фиолетовый','синий'];
+   return title('Колба алхимика','Что покажет лакмус?')+
+     `<div class="zc-test" style="background:${colors[panel.solution]}"></div>`+copy('Цвет индикатора · '+values[panel.solution])+
+     ['Лимонный сок · кислая среда','Чистая вода · нейтральная среда','Раствор соды · щелочная среда'].map((v,i)=>act('mix',v,i,true,i===panel.solution?'primary':'outline')).join('')
+ }
+ function power(s){
+   if(n===3)return compass(s);
+   if(n===4)return s.finished.map((v,i)=>v?row(item(i+12),chapters[i],memories[i],'go',i):'').join('');
+   if(n===5)return `<div class="zc-heart zc-peek"></div>`+copy('За дверью ждёт древо. Только четыре реликвии вместе могут пробудить его сердце.');
+   if(n===6)return lab();
+   return copy('Мелодия ветра · '+notes)
+ }
+ function artifact(s){
+   const [label,story]=artifacts[n],v=s.parts[n],need=T.need(n),built=s.built[n],shown=s.placed.includes(n);
+   const use=['Найти главу','Вспомнить финал','Заглянуть в сад','Провести опыт','Сыграть мелодию'][n-3];
+   const charges=n<8?' · Заряды '+s.charges[n]+'/3':' · Украшение';
+   return title(built?'Собран'+charges:'Фрагменты · '+v+' из '+need,label)+
+     `<div class="zc-show">${item(n)}</div>`+copy(story)+
+     (!built?`<div class="zc-meter"><i style="width:${100*v/need}%"></i></div>`+
+       (v===need?act('build','Собрать артефакт',n):act('forge','Создать фрагмент · '+T.cost.part+' ✧',n,s.dust>=T.cost.part)+
+       (s.dust<T.cost.part?copy('Для следующего фрагмента нужно ещё '+(T.cost.part-s.dust)+' ✧. Верный ответ приносит от 3 ✧.'):'')):
+       (panel?'<div class="zc-sub">'+power(s)+'</div>':'')+
+       (n===4&&!s.finished.some(Boolean)?copy('Пройди хотя бы одну главу, чтобы заглянуть в зеркало.'):
+         use&&(!panel||n===7)?act('use',use+' · 1 заряд',n,s.charges[n]>0):'')+
+       act('place',shown?'Убрать со стола':s.placed.length===3?'Заменить первый предмет на столе':'Поставить на стол',n,true,'outline')+
+       (n<8?copy('Каждый новый верный ответ восстанавливает один заряд.'):'' ))
+ }
+ function legends(s){
+   return title('Собрано · '+totals(s.relics)+' из 4','Реликвии глав')+
+    copy('Пройди главу и зажги в ней семь звёзд. Из двух печатей получится одна реликвия.')+
+    relics.map(([label],i)=>row(item(12+i,s.relics[i]||ready(s,i)?'':'zc-dim'),label,'Глава '+numbers[i]+' · '+
+     (s.relics[i]?'Собрана':ready(s,i)?'Соединить печати':(Number(s.finished[i])+Number(s.stars[i]))+'/2 печатей'),'relic',i)).join('')+
+    (all(s)?row(chest(3),'Сердце Нулевого сада',s.crown?'Вернуться':'Тайная комната открыта','secret'):copy('Четыре реликвии откроют тайную комнату.'))
+ }
+ function relic(s){
+   const [label,story]=relics[n];
+   return title(chapter(n),label)+`<div class="zc-show">${item(12+n)}</div>`+copy(story)+
+     copy((s.finished[n]?'✓':'○')+' Финал главы　'+(s.stars[n]?'✓':'○')+' Семь звёзд')+
+     (ready(s,n)?act('assemble','Соединить печати',n):s.relics[n]?(all(s)?act('secret','В тайную комнату'):act('legends','Реликвия собрана · К коллекции')):act('go','В главу '+numbers[n],n))
+ }
+ const sequence=[1,2,0,3];
+ function secret(s){
+   if(!all(s))return legends(s);
+   return title('Тайная комната','Сердце Нулевого сада')+
+     `<div class="zc-heart${s.crown?' zc-awake':''}">${s.crown?chest(3):''}</div>`+
+     (s.crown?copy('Древо проснулось. Свет прошёл сквозь листву, и в ладони упало тёплое Сердце. Теперь оно сияет в окне твоего кабинета.')+act('home','Вернуться в кабинет'):
+       copy('Коснись реликвий по порядку. Сначала свет падает на лист. Затем пища расщепляется. В клетках разгорается огонь дыхания. Последней засияет морская жемчужина.')+
+       grid(relics.map(([label],i)=>tile('symbol',i,item(i),label,sequence.slice(0,puzzle).includes(i)?'✓':'',false)))+
+       copy(notes||'Зажжено · '+puzzle+'/4'))
+ }
+ function guide(){
+   return title('Кабинет','Как собирать')+[
+    ['Пыль и кристаллы','Верный ответ даёт 3 ✧. Исправление ошибки добавляет кристалл. При повторении по расписанию случайные находки выпадают вдвое чаще. За один вопрос награда приходит раз в 24 часа, даже если встретишь его на обеих страницах.'],
+    ['Сундуки за серию','После 3, 5 и 10 верных ответов подряд сундуки сами откроются. Внутри фрагмент и ещё 2, 4 или 8 ✧. После десятого начинается новый круг. Ошибка прерывает серию, но добыча остаётся.'],
+    ['Существа','Первый верный ответ даёт яйцо и фрагмент линзы. Затем не реже чем за 12 верных ответов найдётся новое яйцо, пока не соберёшь все 12 обычных видов. Ещё четыре редких вида живут в финалах игры. Кормление стоит кристалл или 5 ✧.'],
+    ['Мастерская','Фрагмент найдётся максимум за 4 верных ответа, пока остались свободные ячейки. За дубликат получишь 5 ✧. Создать нужный фрагмент можно за 10 ✧.'],
+    ['Сохранения','Выбери профиль в тренажёре и играй в этом же браузере. Гостевые находки хранятся отдельно. Очистка данных сайта удалит коллекцию.']
+   ].map(([h,t])=>'<div class="zc-sub"><b>'+h+'</b>'+copy(t)+'</div>').join('')+act('home','В кабинет')
+ }
+ const views={home,animals,items,legends,pet,artifact,relic,guide,secret};
+ const parent={pet:'animals',artifact:'items',relic:'legends',secret:'legends',guide:'home'};
+ function render(reset=true){
+   const s=T.state(name);
+   const tab=parent[page]||page;
+   const scroll=$('.zc-content')?.scrollTop||0;
+   cabinet.innerHTML=`<div class="zc-top">
+     ${page==='home'?button('guide',icon('help'),'circle','','aria-label="Как собирать"'):button(parent[page]||'home',icon('back'),'circle','','aria-label="Назад"')}
+     ${button('guide',icon('dust')+s.dust+icon('crystal')+s.crystals+icon('fire')+s.streak,'money','',`aria-label="Пыль ${s.dust}, кристаллы ${s.crystals}, серия ${s.streak}. Правила"`)}
+     ${button('close',icon('close'),'circle','','aria-label="Закрыть кабинет"')}</div>
+     <div class="zc-content" tabindex="-1"><div class="zc-pad">${s.persistent?'':'<div class="zc-warn">Браузер запретил сохранение. Находки останутся только до перезагрузки.</div>'}${views[page](s)}</div></div>
+     <div class="zc-tabs">${Object.entries(tabs).map(([k,label])=>button(k,icon(k)+label,'tab','',k===tab?'aria-current="page"':'')).join('')}</div>`;
+   const content=$('.zc-content');
+   if(!reset)content.scrollTop=scroll;
+   if(cabinet.open)content.focus({preventScroll:true})
+ }
+ function show(k,i=0){
+   page=k;n=i;panel='';notes='';puzzle=0;
+   render()
+ }
+ function open(user=T.user()){
+   name=user;
+   toast?.remove();
+   pictures.forEach((_,i)=>skin(cabinet,i));
+   show('home');
+   if(!cabinet.open)cabinet.showModal();
+   $('.zc-content').focus({preventScroll:true})
+ }
+ function go(i){
+   const path=game?new URL(location.href):new URL(location.protocol==='file:'?'index.html':'./',base);
+   path.searchParams.set('chapter',i+1);
+   cabinet.close();
+   if(game&&chapterId===i+1){document.getElementById('dialog')?.close();return}
+   location.assign(path.href)
+ }
+ let audio;
+ function tune(){
+   const A=window.AudioContext||window.webkitAudioContext;
+   if(!A)return false;
+   try{
+     audio=audio||new A();if(audio.state==='suspended')audio.resume();
+     const start=audio.currentTime;
+     const offset=(Number(panel)||0)%3;
+     const keys=[0,2,4,3,2,0].map(k=>k+offset);
+     keys.forEach((k,i)=>{
+       const osc=audio.createOscillator(),gain=audio.createGain(),at=start+i*.21;
+       osc.type='sine';osc.frequency.value=[523,587,659,698,784,880,988][k];
+       gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.10,at+.03);
+       gain.gain.exponentialRampToValueAtTime(.0001,at+.44);
+       osc.connect(gain).connect(audio.destination);osc.start(at);osc.stop(at+.48)
+     });
+     notes=keys.map(k=>['до','ре','ми','фа','соль','ля','си'][k]).join(' · ');
+     panel=offset+1;return true
+   }catch{return false}
+ }
+ cabinet.addEventListener('click',e=>{
+   const b=e.target.closest('[data-z]');
+   if(!b||b.disabled)return;
+   const k=b.dataset.z,i=Number(b.dataset.i);
+   if(k==='close'){cabinet.close();return}
+   if(Object.hasOwn(views,k)){show(k,i);return}
+   if(k==='go'){go(i);return}
+   if(k==='trainer'){location.assign(new URL('../',base).href);return}
+   if(k==='symbol'){
+     if(i===sequence[puzzle]){puzzle++;notes=''}
+     else{puzzle=0;notes='Свет погас. Начни снова с солнечного диска.'}
+     if(puzzle===4)T.crown(name);
+     render(puzzle===4);return
+   }
+   if(k==='mix'){panel.solution=i;render(false);return}
+   if(k==='use'){
+     if(i===7){
+       if(!T.state(name).charges[7]){render(false);return}
+       if(!tune()){notes='Звук недоступен в этом браузере';panel=true;render(false);return}
+     }
+     if(T.use(i,name)){
+       if(i!==7)panel=i===6?{solution:1}:true;
+       render(false);
+       $('.zc-sub')?.scrollIntoView({block:'nearest'})
+     }
+     return
+   }
+   if(k==='assemble'){if(T.relic(i,name))render();return}
+   if(['forge','build','feed','hatch','equip','place'].includes(k)&&T[k](i,name)){
+     if(k==='equip')companion();
+     if(k==='place'){show('home');return}
+     render(!['equip','forge'].includes(k))
+   }
+ });
+ cabinet.addEventListener('keydown',e=>e.stopPropagation());
+ cabinet.addEventListener('close',()=>{companion();if(!cabinet.open)cabinet.replaceChildren()});
+ function refresh(){
+   companion();
+   if(!cabinet.open)return;
+   if(game&&name!==T.user())cabinet.close();
+   else render(false)
+ }
+ window.addEventListener('storage',e=>{
+   if(!e.key||e.key==='bio_current_user'||e.key==='zero-garden.trove.v1:'+(game?T.user():name))refresh()
+ });
+ window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+ window.Cabinet=Object.freeze({answer,open,sync,finish:id=>award('finish',id),seven:id=>award('seven',id)});
+})();

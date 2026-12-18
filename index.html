@@ -313,6 +313,15 @@
   .tpair .trow{flex:1 1 auto;width:auto}
   .tlater{font:inherit;font-size:13px;font-weight:600;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:0 12px;cursor:pointer;min-height:44px}
   .hh{font-size:16px;margin:22px 0 0}
+  #cabinetBtn:not([hidden]){display:flex;flex-direction:row;align-items:center;gap:12px;margin-top:14px;
+    background:linear-gradient(110deg,#213d49,var(--card) 85%);border-color:#3f6371}
+  #cabinetBtn[hidden]{display:none}
+  #cabinetBtn:hover{border-color:var(--accent)}
+  #cabinetBtn svg{flex:none}
+  #cabinetBtn b{display:block;font-size:13px;color:#ffda8a;letter-spacing:.06em;text-transform:uppercase}
+  #cabinetCount{display:block;color:#c7dde4;font-size:13px;line-height:1.45;margin-top:2px}
+  #cabinetBtn::after{content:"";margin-left:auto;width:8px;height:8px;flex:none;transform:rotate(45deg);
+    border:solid #ffda8a;border-width:2px 2px 0 0}
 
   /* Игровой слой (game.js): свет и герои. Тёплый янтарный, без красного; внутри вопроса героев нет */
   .ghub,.gtopic,.gstrip,.gres{border:1px solid rgba(240,180,41,.35);border-radius:14px;background:linear-gradient(90deg,rgba(240,180,41,.08),rgba(240,180,41,.02))}
@@ -364,6 +373,7 @@
   @media(max-width:520px){.gdl{grid-template-columns:1fr}.gdl dd{margin-bottom:6px}.gweek{margin-left:0}.gset>span:first-child{flex-basis:100%}}
   @media(prefers-reduced-motion:reduce){.gline.show,.explain.show,.hook.show,.support.show,.chip{animation:none}}
 </style>
+<link rel="stylesheet" href="observatory/cabinet.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -410,6 +420,17 @@
           <button type="button" class="trow" id="suggestBtn" style="display:none"></button>
         </div>
       </section>
+      <button type="button" class="trow" id="cabinetBtn" aria-haspopup="dialog" hidden>
+        <svg aria-hidden="true" viewBox="0 0 48 48" width="44" height="44" stroke-linejoin="round">
+          <path fill="#193344" stroke="#96dfec" stroke-width="1.5" d="M8 38V21a16 16 0 1 1 32 0v17Z"/>
+          <path fill="#77dbd2" d="m24 12 9 11-9 12-9-12Z"/>
+          <path fill="#f2ffdf" d="m24 12-3 11h-6Z"/>
+          <path fill="#429aab" d="m24 35-3-12h12Z"/>
+          <path fill="#ffda8a" d="M5 37h38v5H5zm32-35 1.7 5.3L44 9l-5.3 1.7L37 16l-1.7-5.3L30 9l5.3-1.7Z"/>
+          <path stroke="#ffda8a" stroke-width="2" d="M10 42v3m28-3v3M6 13h6m-3-3v6"/>
+        </svg>
+        <span><b>Кабинет коллекций</b><span id="cabinetCount"></span></span>
+      </button>
       <h2 class="hh">Выбрать самому</h2>
       <div class="modes">
         <button type="button" class="mode" id="modeTopic"><span class="mi">🧪</span><b>Тема по шагам</b><span class="md">Прочитать короткий текст, вспомнить, разобрать схемы, нарисовать по памяти. Около получаса</span></button>
@@ -537,6 +558,9 @@
 
 <script src="quiz-data.js"></script>
 <script src="stats.js"></script>
+<script src="observatory/treasure.js?v=1"></script>
+<script src="observatory/collection-data.js?v=1"></script>
+<script src="observatory/cabinet.js?v=1"></script>
 <script src="game.js"></script>
 <script>
 (function(){
@@ -556,6 +580,40 @@
   // Ошибка внутри игры не должна ломать занятие — поэтому каждый вызов идёт через try/catch
   let game=null;
   function G(m,...a){if(!game||typeof game[m]!=='function')return; try{return game[m](...a);}catch(e){try{console.error('game:',e);}catch(_){}}}
+  // Коллекции общие с приключением и доступны независимо от настройки «Свет и герои».
+  function refreshCabinet(){
+    const btn=$('cabinetBtn');
+    try{
+      if(!user||!window.Cabinet||!window.Trove){btn.hidden=true;return;}
+      const {pets,built,relics}=window.Trove.state(user.name);
+      const n=pets.filter(x=>x>=0).length, a=built.filter(Boolean).length, r=relics.filter(Boolean).length;
+      $('cabinetCount').textContent=n+a+r
+        ?'Существа '+n+'/'+pets.length+' · Артефакты '+a+'/'+built.length+' · Реликвии '+r+'/'+relics.length
+        :'Отвечайте верно, чтобы получить первое яйцо';
+      btn.hidden=false;
+    }catch(e){btn.hidden=true;}
+  }
+  $('cabinetBtn').onclick=()=>{
+    try{if(user)window.Cabinet.open(user.name);}
+    catch(e){sayText($('menuNote'),'Коллекции пока недоступны. Можно продолжать занятие.');}
+  };
+  document.addEventListener('close',e=>{if(e.target.id==='collectionCabinet')refreshCabinet();},true);
+  function rewardAnswer(rec,wasDue){
+    if(!window.Cabinet||curItem.noScore)return;
+    try{
+      // На повторе может попасться вопрос-близнец с другим id. Угаданный ответ не был ошибкой.
+      let corrected=false;
+      if(rec.correct){
+        if(curItem.retry) corrected=session.answers[curItem.first]===false;
+        else for(let i=user.history.length-2;i>=0;i--){
+          const prev=user.history[i];
+          if(prev.id===rec.id){corrected=prev.correct===false;break;}
+        }
+      }
+      window.Cabinet.answer({user:user.name,id:rec.id,correct:rec.correct,corrected,
+        delayed:!!session.echo||(!rec.retry&&!!wasDue),source:'quiz'});
+    }catch(e){console.error('collections:',e);}
+  }
   // История привязана к постоянному id вопроса: правка формулировки не должна стирать прогресс ученика.
   // Подсчёты по данным ученика (освоение, повторение, эхо, учебные цели) — в stats.js: те же функции
   // использует страница взрослого, и цифры у них одни. Здесь — тонкие обёртки с текущим учеником и временем
@@ -677,6 +735,7 @@
     const aft=user.srs[curItem.id];
     G('answer',{id:curItem.id, correct:!!correct, conf:curItem.conf||null, again, mode:rec.mode||'', echo:session.echo||'',
       key:session.key, before, after:aft?Object.assign({},aft):null, wasDue});
+    rewardAnswer(rec,wasDue);
   }
   // История ограничена 3000 записями. Сначала выбрасываем старые повторы и работу над ошибками: на освоение
   // и точность они не влияют. Затем — старые ответы на вопрос, у которого есть ответ новее: последний ответ
@@ -1058,6 +1117,7 @@
     Object.keys(QUIZ).forEach(key=>grid.appendChild(card(key,QUIZ[key],false)));
     const tg=$('topicGrid'); tg.innerHTML='';
     Object.keys(TOPICS_).forEach(key=>tg.appendChild(card(key,TOPICS_[key],true)));
+    refreshCabinet();
     G('menu');
   }
   // пункт плана на сегодня: что это, подробности, идёт ли в зачёт и сколько займёт
@@ -2414,6 +2474,7 @@
       return;
     }
     if(e.key===fixKey()){ if(menu.style.display==='block') renderMenu(); return; }
+    if(e.key==='zero-garden.trove.v1:'+user.name){refreshCabinet();return;}
     // игровые данные и пакет героев изменены в другой вкладке
     if(e.key.indexOf('bio_game_')===0){ G('storage',e.key); if(menu.style.display==='block') renderMenu(); return; }
     if(e.key!==udKey(user.name)&&e.key!==srsKey(user.name))return;
