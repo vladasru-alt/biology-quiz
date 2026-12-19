@@ -124,7 +124,7 @@ test('Сюжет использует исходные вопросы и сод�
  const read=file=>fs.readFileSync(path.join(base,file),'utf8');
  const ctx=vm.createContext({});
  ctx.window=ctx;
- for(const name of ['windleaf','wind-tasks','wind-chem','wind-story']){
+ for(const name of ['windleaf','wind-tasks','wind-chem','investigation','wind-story']){
    vm.runInContext(read('observatory/'+name+'.js'),ctx);
  }
  const bank=new Function(read('quiz-data.js')+';return QUIZ')();

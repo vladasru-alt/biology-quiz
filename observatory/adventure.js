@@ -76,7 +76,7 @@ const tasks=story?story.tasks:{
  tree:['Сердце сада','Зажги древо света','stars'],
  end:['Сад проснулся','Открой итоги приключения','stars']
 };
-const inWorkshop=()=>chapterId===1&&window.WindStory?.inside(s.room);
+const inWorkshop=()=>expedition?.inside(s.room);
 function arrival(){
  if(inWorkshop())return workshop.focus();
  return s.room==='annex'?excursion.focus():undefined
@@ -125,7 +125,7 @@ function notice(text){
 function close(){if(dlg.open)dlg.close()}
 function travel(room){
  close();world.cancel();
- const destWind=chapterId===1&&window.WindStory?.inside(room);
+ const destWind=expedition?.inside(room);
  if(!d()[firstStep]&&room!=='hall'&&room!=='annex'&&!destWind)return direct(...adventure.enter);
  if(room==='secret'&&!d()[gateStep])return direct(...adventure.gate);
  const prev=s.room;
@@ -155,7 +155,7 @@ function mark(k){
  const fresh=!d()[k];
  if(fresh){s.done[k]=true;s.history.push(k);save();refresh();if(musical()&&bars.includes(k))Ambience.flute([bars.indexOf(k)])}
  recordAnswer(sceneQuestion(k),true);
- if(fresh&&d()[k]&&items.some(([id])=>id===k))window.Trove?.collect?.([chapterId+'.'+(k==='wend'?'wheart':k)]);
+ if(fresh&&d()[k]&&items.some(([id])=>id===k))window.Trove?.collect?.([chapterId+'.'+(k==='wend'?'wheart':k==='aend'?'aclock':k)]);
  if(fresh&&k===lastStep&&d()[k])window.Cabinet?.finish(chapterId)
 }
 let actions=[];
@@ -479,13 +479,13 @@ function bag(){
  const found=items.filter(([id])=>d()[id]);
  show('Сумка Веги',()=>p(found.length?'Вега сама достанет нужный предмет у прибора.':adventure.empty)+
  found.map(([,im,name,info])=>`<div class="item">${icon(im,34)}<div><b>${name}</b>${p(info)}</div></div>`).join('')+
- group(main(nextText()[1],onward),inWorkshop()?btn('Открыть дела мастерской',workshop.map):'',d().side2?sceneButton():''), 'Находки','bag')
+ group(main(nextText()[1],onward),inWorkshop()?btn(chapterId===2?'Поручения теплицы':'Открыть дела мастерской',workshop.map):'',d().side2?sceneButton():''), 'Находки','bag')
 }
 function map(){
  if(inWorkshop())return workshop.map();
  show(TRAIN||TIDE?story.title:'Обсерватория',()=>p(TRAIN||TIDE?'Коснись места, чтобы перейти туда.':'Коснись комнаты, чтобы перейти туда.')+
  (excursion?.card()||'')+
- grid(Object.entries(Rooms).filter(([id])=>id!=='annex'&&!Rooms[id].wind).map(([id,r])=>{
+ grid(Object.entries(Rooms).filter(([id])=>id!=='annex'&&!Rooms[id].expedition).map(([id,r])=>{
    const lock=id==='secret'?!d()[gateStep]:id!=='hall'&&!d()[firstStep];
    return btn(`<img alt="" src="${Images[id]}"><span>${lock?icon('lock',18):''}${id==='secret'&&lock?(TIDE?'Маяк закрыт':TRAIN?'Кабина заперта':'Тайный проход'):r.name}</span>`,
     ()=>{if(id===s.room)close();else travel(id)},'room '+(s.room===id?'here':''))
@@ -659,12 +659,12 @@ function openTrainer(fromAtlas){
  const saved=rememberChapter()&&progress.persistent&&window.SkyProgress?.state().persistent!==false&&window.Trove?.state().persistent!==false;
  if(!saved&&!window.confirm('Браузер не сохраняет часть данных. При переходе можно потерять прогресс игры. Всё равно открыть тренажёр?'))return;
  const path=location.protocol==='file:'?'../index.html':'../';
- location.assign(path+'?garden='+chapterId+(fromAtlas?'&atlas=1':inWorkshop()?'&wind=1':''))
+ location.assign(path+'?garden='+chapterId+(fromAtlas?'&atlas=1':inWorkshop()?'&'+expedition.theme+'=1':''))
 }
 const trainerButton=(fromAtlas=false)=>hasTrainer?btn(trainerIcon+'Тренажёр',()=>openTrainer(fromAtlas),'trainer-link','data-trainer'):'';
 const excursion=window.createExcursion?.({s,progress,travel,switchChapter,show,close,mark,recordAnswer,
- btn,main,group,p,grid,feedback,art,note,mix,entry,goal,enterWind:()=>workshop?.enter()});
-const workshop=chapterId===1&&excursion&&window.WindStory?.create({s,travel,show,close,mark,recordAnswer,btn,main,group,p,grid,feedback,art,note,mix,entry,goal,quote,excursion,openCabinet,miss,trainerButton});
+ btn,main,group,p,grid,feedback,art,note,mix,entry,goal,enterStory:()=>workshop?.enter()});
+const workshop=excursion&&expedition?.create({s,travel,show,close,mark,recordAnswer,btn,main,group,p,grid,feedback,art,note,mix,entry,goal,quote,excursion,openCabinet,miss,trainerButton});
 const sceneButton=()=>excursion?.button()||'';
 const items=excursion?[...baseItems,excursion.item,...(workshop?.items||[])]:baseItems;
 const atlas=window.createAtlas?.({show,btn,group,p,feedback,escaped,mix,recordAnswer,sheet,chapterId,menu,close,trainerButton});
@@ -725,7 +725,7 @@ const playScene=story&&adventure.play(withInstruments({s,show,close,travel,mark,
 world.change(s.room,arrival());if(d()[lastStep])Ambience.scene('dawn');audioUI();refresh();
 window.Cabinet?.sync(chapterId,s);
 excursion?.start();
-if(inWorkshop()&&!d().wintro&&!dlg.open)workshop.enter();
+if(inWorkshop()&&!d()[expedition.intro]&&!dlg.open)workshop.enter();
 if(atlas)atlas.start();
 if(progress.recovered)notice(s.history.length||stars()?'Сохранение было повреждено. Доступные записи восстановлены.':'Сохранение повреждено. Начинаем главу заново.');
 })();

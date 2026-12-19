@@ -1,0 +1,36 @@
+/* Приборы Осенней теплицы используют размеры и прокрутку общей панели опытов. */
+#sheet:has(.at-panel)>.illustration{
+  background:radial-gradient(ellipse at center,#223b49,#111a30 80%);
+  --step:polygon(0 10px,5px 10px,5px 5px,10px 5px,10px 0,calc(100% - 10px) 0,calc(100% - 10px) 5px,calc(100% - 5px) 5px,calc(100% - 5px) 10px,100% 10px,100% calc(100% - 10px),calc(100% - 5px) calc(100% - 10px),calc(100% - 5px) calc(100% - 5px),calc(100% - 10px) calc(100% - 5px),calc(100% - 10px) 100%,10px 100%,10px calc(100% - 5px),5px calc(100% - 5px),5px calc(100% - 10px),0 calc(100% - 10px));
+  clip-path:var(--step);border-radius:0;border:2px solid #688e82;box-shadow:inset 0 0 0 2px #111627
+}
+#sheet .illustration .at-chart{display:block;max-height:20dvh}
+.at-row,.at-columns{display:grid;gap:7px;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;align-items:center}
+.at-row:has(>span){grid-template-columns:3.3em repeat(4,minmax(0,1fr))}
+.at-row>span{font-size:16px;font-weight:700;color:var(--gold)}
+.at-row .action{font-variant-numeric:tabular-nums;padding:6px 3px}
+.at-row:has(>span) .action{font-size:17px}
+.at-columns{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;align-items:stretch}
+.at-columns>:last-child{grid-column:1/-1}
+.at-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-height:530px) and (min-width:580px) and (orientation:landscape){
+ #sheet .illustration .at-chart{max-height:38dvh}
+ .at-row,.at-columns{gap:6px}
+}
+@media(max-height:620px) and (orientation:portrait){
+ #sheet .illustration .at-chart{max-height:17dvh}
+ .at-panel .action{min-height:44px;padding:6px 5px}
+}
+
+/* Рисунки теплицы отрисовываются в масштабе спрайтов. Текст остаётся в CSS-пикселях. */
+#place[src*="autumn-"],.side-card img[src*="autumn-"],#sheet .ws-scene[src*="autumn-"],.autumn-scene #place,.autumn-scene .ws-scene{image-rendering:pixelated}
+.autumn-scene #sheet .ws-scene{border-radius:2px;border:2px solid #80623c;box-shadow:0 0 0 2px #19172d}
+.autumn-scene #sheet:has([data-w]) .ws-mail{border-radius:0;box-shadow:inset 0 0 0 4px #edc38c,inset 0 0 0 6px #a46743;clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px))}
+.autumn-scene #sheet:has([data-w],[data-at]) .action{border-radius:4px}
+.autumn-scene #sheet .ws-room{border-radius:5px}
+.autumn-scene #sheet .ws-line i{border-radius:0}
+.autumn-scene #sheet .ws-line .lit{background:#ffc15f}
+.autumn-scene #sheet .ws-room .ws-scene{box-shadow:none;border:0}
+
+.autumn-scene #sheet svg[viewBox="0 0 336 135"] :is(path,circle){shape-rendering:crispEdges;stroke-linecap:butt;stroke-linejoin:miter}
+.autumn-scene #sheet:has([data-wind-choice]) .action{border-radius:4px}

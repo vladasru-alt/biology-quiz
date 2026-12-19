@@ -57,7 +57,7 @@
     margin:16px 0 0;border:1px solid #90734f;border-radius:16px;background:#152138;
     padding:17px;color:#fff4db;line-height:1.35;text-align:left}
   .garden-route[hidden],#gardenResult[hidden],#gardenLogin[hidden]{display:none}
-  .garden-route:before{content:"";z-index:-1;position:absolute;inset:0;background:
+  .garden-route:before{content:"";z-index:-1;position:absolute;inset:0;image-rendering:pixelated;background:
     linear-gradient(95deg,#101932 2%,#111b35ec 30%,#101833aa 63%,#0c122930),
     var(--garden-art) right 60% / auto 165% no-repeat}
   .garden-route b,.garden-route strong{display:block;text-wrap:balance;text-shadow:0 1px 6px #101528}
@@ -399,7 +399,7 @@
   @media(max-width:520px){.gdl{grid-template-columns:1fr}.gdl dd{margin-bottom:6px}.gweek{margin-left:0}.gset>span:first-child{flex-basis:100%}}
   @media(prefers-reduced-motion:reduce){.gline.show,.explain.show,.hook.show,.support.show,.chip{animation:none}}
 </style>
-<link rel="stylesheet" href="observatory/cabinet.css?v=2">
+<link rel="stylesheet" href="observatory/cabinet.css?v=3">
 </head>
 <body>
 <div class="wrap">
@@ -602,8 +602,8 @@
 <script src="quiz-data.js"></script>
 <script src="stats.js"></script>
 <script src="observatory/treasure.js?v=2"></script>
-<script src="observatory/collection-data.js?v=3"></script>
-<script src="observatory/cabinet.js?v=4"></script>
+<script src="observatory/collection-data.js?v=4"></script>
+<script src="observatory/cabinet.js?v=5"></script>
 <script src="observatory/sky-bank.js?v=1"></script>
 <script src="observatory/sky-progress.js?v=2"></script>
 <script src="observatory/guest.js?v=1"></script>
@@ -1322,7 +1322,7 @@
   // Главы «Нулевого сада» идут в другом порядке, чем разделы учебника.
   const gardenRoutes={
     1:{chapter:'I',subject:'Ферменты и дыхание',image:'wind',parts:[['ch4',2],['ch9',3]]},
-    2:{chapter:'II',subject:'Фотосинтез',image:'autumn',parts:[['ch7',5]]},
+    2:{chapter:'II',subject:'Фотосинтез',image:'autumn-hall',parts:[['ch7',5]]},
     3:{chapter:'III',subject:'Пищеварение',image:'bakery',parts:[['ch8',5]]},
     4:{chapter:'IV',subject:'Экология',image:'pier',parts:[['ch10',5]]}
   };
@@ -1330,20 +1330,31 @@
   const validGarden=n=>/^[1-4]$/.test(n)?Number(n):0;
   const gardenFrom=validGarden(gardenParams.get('garden'));
   const gardenAtlas=gardenFrom&&gardenParams.get('atlas')==='1';
-  const fromWind=gardenFrom===1&&!gardenAtlas&&gardenParams.get('wind')==='1';
   // По одному заданию на перенос каждого навыка в другую ситуацию.
-  const windPractice=[
-    ['ch4-020','ch4-001','ch4-054'], // температура и катализ
-    ['ch4-027','ch4-058','ch4-025'], // среда и работа фермента
-    ['ch9-013','ch9-012','ch9-011'], // окисление глюкозы, отношение объёмов газов
-    ['ch9-027','ch9-030','ch9-002'], // превращения энергии и роль кислорода
-    ['ch9-046','ch9-048','ch9-056']  // газообмен
-  ];
+  const gardenScenes={
+    1:{param:'wind',name:'Мастерская ветра',subject:'Ферменты, газы и энергия клетки',groups:[
+      ['ch4-020','ch4-001','ch4-054'], // температура и катализ
+      ['ch4-027','ch4-058','ch4-025'], // среда и работа фермента
+      ['ch9-013','ch9-012','ch9-011'], // окисление глюкозы, отношение объёмов газов
+      ['ch9-027','ch9-030','ch9-002'], // превращения энергии и роль кислорода
+      ['ch9-046','ch9-048','ch9-056']  // газообмен
+    ]},
+    2:{param:'autumn',name:'Осенняя теплица',subject:'Фотосинтез, пигменты и минеральное питание',groups:[
+      ['ch7-059','ch7-060','ch7-062'], // элементы и питание растения
+      ['ch7-010','ch7-011','ch7-013'], // хлорофилл и каротиноиды
+      ['ch7-023','ch7-024','ch7-025'], // откуда берётся кислород
+      ['ch7-035','ch7-043','ch7-044'], // углерод сахаров и запас крахмала
+      ['ch7-049','ch7-050','ch7-052']  // освещённость и газообмен
+    ]}
+  };
+  const sceneRoute=gardenScenes[gardenFrom];
+  const gardenScene=sceneRoute&&!gardenAtlas&&gardenParams.get(sceneRoute.param)==='1'?sceneRoute:null;
   function gardenChapter(key){return validGarden(/^__garden([1-4])$/.exec(key)?.[1]);}
   function gardenUrl(n){
     const url=new URL(location.protocol==='file:'?'./observatory/index.html':'./observatory/',location.href);
     if(n)url.searchParams.set('chapter',String(n));
     if(gardenAtlas&&n===gardenFrom)url.searchParams.set('atlas','1');
+    if(gardenScene&&n===gardenFrom)url.searchParams.set('scene','1');
     return url.href;
   }
   function renderGarden(){
@@ -1360,8 +1371,8 @@
       return;
     }
     const key='__garden'+n;
-    $('gardenChapter').textContent=fromWind?'Нулевой сад · Мастерская ветра':'Нулевой сад · Глава '+route.chapter;
-    $('gardenSubject').textContent=fromWind?'Ферменты, газы и энергия клетки':route.subject;
+    $('gardenChapter').textContent='Нулевой сад · '+(gardenScene?.name||'Глава '+route.chapter);
+    $('gardenSubject').textContent=gardenScene?.subject||route.subject;
     $('gardenReturn').href=gardenUrl(n);
     $('gardenReturn').textContent=gardenAtlas?'Вернуться в атлас':'Вернуться в игру';
     $('gardenStart').textContent=loadSavedSession('garden')?.key===key?'Продолжить тренировку':'Решить 5 вопросов';
@@ -1371,12 +1382,13 @@
     const key='__garden'+n, route=gardenRoutes[n];
     if(!user||!route)return;
     if(loadSavedSession('garden')?.key===key)return resumeSession('garden');
-    const title=fromWind?'Мастерская ветра · Биология и химия':'Нулевой сад · '+route.subject;
+    const scene=n===gardenFrom?gardenScene:null;
+    const title=scene?scene.name+' · Биология и химия':'Нулевой сад · '+route.subject;
     if(!okToReplace(key,title))return;
     // Сначала ещё не встречавшиеся вопросы, затем те, что решали давнее всего.
     const latest=latestByQ();
     const choose=qs=>shuffle(qs).sort((a,b)=>(latest[a.id]?.t||0)-(latest[b.id]?.t||0));
-    const practice=fromWind?windPractice.map(ids=>choose(ids.map(id=>qLookup[id]?.raw).filter(q=>q&&counted(q)))[0]):[];
+    const practice=scene?scene.groups.map(ids=>choose(ids.map(id=>qLookup[id]?.raw).filter(q=>q&&counted(q)))[0]):[];
     const pool=practice.length===5&&practice.every(Boolean)?practice:route.parts.flatMap(([chapter,count])=>{
       let qs=QUIZ[chapter].questions.filter(counted);
       if(chapter==='ch8')qs=qs.filter(q=>/пищевод|ротовая полость|желуд|пищеварен|всасыван|кишечник/.test(q.topic));
@@ -1386,8 +1398,9 @@
     beginSession(null,'quizStart');
   }
   if(gardenFrom){
-    $('loginTitle').textContent=fromWind?'Мастерская ветра':gardenRoutes[gardenFrom].subject;
-    $('loginHelp').textContent='Введите имя для тренировки по главе из «Нулевого сада». Пять вопросов и разбор ответов. Прогресс сохранится в этом браузере.';
+    $('loginTitle').textContent=gardenScene?.name||gardenRoutes[gardenFrom].subject;
+    $('loginHelp').textContent=gardenScene?'Введите имя, чтобы решить пять вопросов по биологии и химии с разбором ответов. Прогресс сохранится в этом браузере.':
+      'Введите имя для тренировки по главе из «Нулевого сада». Пять вопросов и разбор ответов. Прогресс сохранится в этом браузере.';
     $('gardenLogin').hidden=false;
     $('gardenLoginBack').href=gardenUrl(gardenFrom);
     $('gardenStart').onclick=()=>startGarden(gardenFrom);

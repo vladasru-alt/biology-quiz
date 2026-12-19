@@ -199,6 +199,77 @@
      '<div class="zc-sub"><b>Зачем сердцу кислород?</b>'+
      copy('Клетки сердечной мышцы расходуют АТФ при каждом сокращении. Кислород нужен им, чтобы пополнять запас АТФ при аэробном дыхании.')+'</div>'
  }
+ const seasons=[
+   ['Весна','Перевести часы на лето','Из почек раскрываются молодые листья. Для их роста берёза расходует запасы, которые сделала в прошлом году.'],
+   ['Лето','Перевести часы на осень','Хлорофилл поглощает свет для фотосинтеза. Жёлтые каротиноиды в листьях уже есть, но зелёный цвет пока их скрывает.'],
+   ['Осень','Перевести часы на зиму','Хлорофилл распадается быстрее каротиноидов. Теперь виден их золотой цвет. Часть азота из листьев берёза переносит в ветви и ствол.'],
+   ['Зима','Перевести часы на весну','Без листьев берёза испаряет меньше воды. Живые клетки под корой продолжают дышать и понемногу расходуют запасы сахаров.']
+ ];
+ const hasClock=s=>data.autumn&&s.bag.includes('2.aclock');
+ // Циферблат и берёза на сетке 72 × 72. Целые координаты сохраняют ступени пиксельного контура.
+ function disk(radius,color,dy=0){
+   let path='';
+   for(let y=-radius;y<radius;y++){
+     const half=Math.round(Math.sqrt(radius**2-(y+.5)**2));
+     path+='M'+(36-half)+' '+(36+y+dy)+'h'+half*2+'v1H'+(36-half)+'Z'
+   }
+   return '<path d="'+path+'" fill="'+color+'"/>'
+ }
+ const dial=disk(35,'#27172e')+disk(34,'#713728')+disk(33,'#e58b40',1)+disk(33,'#ffcd6c',-1)+
+   disk(32,'#fff1a6',-1)+disk(31,'#994f32')+disk(30,'#202039')+disk(26,'#c9713f')+
+   disk(25,'#ffcf7f')+disk(24,'#132536')+disk(23,'var(--zc-sky)',1);
+ const dialGlass=`<defs>
+   <g id="zc-spray">
+     <path fill="var(--zc-deep)" d="M-5 0h1v-2h2v-2h3v1h3v2h1v3H3v2H0v1h-3V3h-2Z"/>
+     <path fill="var(--zc-shade)" d="M-5-1h1v-2h3v-1h2v1h3v1h1v2H3v2H1v2h-3V2h-3Z"/>
+     <path fill="var(--zc-leaf)" d="M-4-2h2v-2h3v1h2v2H1v1h-2v1h-3ZM2 0h2v1H2ZM-1 2h1v1h-1Z"/>
+     <path fill="var(--zc-glint)" d="M-2-4h3v1h-3ZM-4-2h1v1h-1Z"/>
+   </g>
+   <g id="zc-tip" fill="var(--zc-leaf)"><path d="M-2-1v-1h2v2H2v2H0V0h-2Z"/><path fill="#feff9b" d="M0-1v-2h2v2Z"/></g>
+ </defs>`+dial+
+   ['#b6f977','#37dea3','#ff8640','#7adfff'].map((color,i)=>`
+    <g transform="rotate(${i*90} 36 36)">
+     <path fill="#ffcb79" d="M42 7h1v3h-1ZM48 10h1v2h-1ZM54 13h1v1h1v1h-2ZM57 17h2v1h-2ZM60 23h2v1h-2ZM62 29h3v1h-3Z"/>
+     <path fill="#6a382d" d="M34 0h4v2h2v2h2v4h-2v2h-2v2h-4v-2h-2V8h-2V4h2V2h2Z"/>
+     <path fill="#ffcf79" d="M35 0h2v2h2v2h2v4h-2v2h-2v2h-2v-2h-2V8h-2V4h2V2h2Z"/>
+     <path fill="${color}" d="M35 2h2v1h1v2h1v2h-1v2h-1v1h-2V9h-1V7h-1V5h1V3h1Z"/>
+     <path fill="#fff9ce" d="M35 3h2v1h-2ZM34 4h1v2h-1Z"/>
+     <path fill="#431834" opacity=".42" d="M38 6h1v1h-1v2h-1v1h-2V8h2V7h1Z"/>
+    </g>`).join('')+`
+   <path fill="var(--zc-glint)" d="M20 25h1v1h-1ZM45 20h1v1h-1ZM50 40h1v1h-1ZM18 42h1v1h-1ZM45 44h1v2h-1v-1h-1v-1Z"/>
+   <path fill="var(--zc-shade)" d="M22 51h5v-1h5v-1h9v1h7v1h3v1h-4v1h-8v2h-8v-1h-4v-1h-5Z"/>
+   <path fill="var(--zc-leaf)" d="M21 51h4v-1h2v-1h4v2h-4v1h-6ZM39 51v-2h5v1h5v1Z"/>
+   <path fill="#8e7c7d" d="M30 51h2v-2h2V35h-1v-8h1v-6h2v10h1v9h1v8h2v2h2v2H30Z"/>
+   <path fill="#ffeccd" d="M29 51h3v-2h2v-7h-3v-2h-3v-2h-2v-2h-5v-1h5v-3h1v4h2v1h2v2h3v-4h-1v-3h-3v-2h-3v-2h-3v-1h4v2h3v1h2v-8h1v4h1v-6h1v6h-1v5h1v-1h2v-2h2v-2h1v-4h1v4h3v1h-3v2h-2v2h-2v1h-2v6h2v-2h2v-1h2v-4h1v3h4v-1h3v2h-4v1h-3v1h-2v1h-2v1h-2v2h-1v7h1v2h2v1h-4v-2h-1v2h-5Z"/>
+   <path fill="#312e46" d="M35 34h2v1h-2ZM34 38h1v1h-1ZM36 41h2v1h-2ZM34 44h2v1h-2ZM36 46h2v1h-2ZM33 48h1v1h-1Z"/>
+   `+[[35,21],[28,23],[42,24],[23,28],[47,29],[37,29],[31,31],[20,35],[26,35],[51,34],[45,35],[40,34]]
+     .map(([x,y])=>`<g transform="translate(${x} ${y})"><use class="zc-crown" href="#zc-spray"/><use class="zc-tip" href="#zc-tip"/></g>`).join('')+`
+   <path class="zc-snow" d="M21 34h5v1h-5ZM43 33h4v1h-4ZM24 26h4v1h-4ZM42 25h3v1h-3ZM27 37h2v1h-2ZM29 20h1v1h-1ZM42 41h1v1h-1ZM24 43h1v1h-1ZM47 22h1v1h-1ZM37 27h1v1h-1Z" fill="#f4feff"/>
+   <path class="zc-falling" d="M22 46h1v-1h2v1h1v-1h1v3h-1v1h-3v-1h-1Z" fill="#ffbc38"/>
+   <g class="zc-cursor">
+     <path fill="#fffcb6" d="M34 12h4v1h-1v2h-2v-2h-1ZM30 3h2v1h-1v4h1v1h-2ZM40 3h2v6h-2V8h1V4h-1Z"/>
+   </g>`;
+ const clockFace=step=>`<svg class="zc-clock" viewBox="0 0 72 72" data-season="${step%4}" style="--zc-angle:${step*90}deg" aria-hidden="true" shape-rendering="crispEdges">${dialGlass}</svg>`;
+
+ function clockInfo(i){
+   return '<b>'+seasons[i][0]+' · Берёза</b>'+copy(seasons[i][2])
+ }
+ function aclock(s){
+   if(!hasClock(s))return home(s);
+   const step=panel===''?1:panel,i=step%seasons.length;
+   return title('Осенняя теплица · особая награда',data.autumn['2.aclock'])+
+     '<div class="zc-almanac">'+clockFace(step)+act('turn',seasons[i][1])+
+     '<section class="zc-sub" role="status" aria-atomic="true">'+clockInfo(i)+'</section></div>'
+ }
+ function turn(btn){
+   const face=$('.zc-clock');
+   panel=panel===''?2:panel+1;
+   const i=panel%seasons.length;
+   face.style.setProperty('--zc-angle',panel*90+'deg');
+   face.dataset.season=i;
+   btn.textContent=seasons[i][1];
+   $('.zc-almanac .zc-sub').innerHTML=clockInfo(i)
+ }
  function home(s){
    const i=s.pets.indexOf(0),a=s.built.findIndex((v,j)=>!v&&s.parts[j]===T.need(j)),r=s.relics.findIndex((v,j)=>ready(s,j));
    const step=s.streak%10,goal=step<3?3:step<5?5:10;
@@ -213,6 +284,7 @@
    const link=game?(document.getElementById('trainer')?act('trainer','Перейти в тренажёр',0,true,'outline'):''):
      act('go','В игру · '+chapters[onward],onward,true,'outline');
    return title('Нулевой сад · '+html(name||'Гость'),'Кабинет коллекций')+desk(s)+
+     (hasClock(s)?row(clockFace(2),data.autumn['2.aclock'],'Осенняя теплица · Сменить сезон','aclock'):'')+
      (hasHeart(s)?row(dragonJewel,data.wind['1.wheart'],'Мастерская ветра · Послушать','wheart'):'')+suggest+
      button('guide',chest([3,5,10].indexOf(goal))+`<span><b>${['Бронзовый','Серебряный','Золотой'][[3,5,10].indexOf(goal)]} сундук · ${step}/${goal}</b>
      <span class="zc-meter"><i style="width:${100*step/goal}%"></i></span><span>Осталось верных подряд · ${goal-step}</span></span>`+icon('help'),'row')+
@@ -230,9 +302,11 @@
      return '<section class="zc-sub"><b>'+numbers[i]+' · '+chapters[i]+'</b>'+
        copy(found.map(id=>items[id]).join(' · '))+'</section>'
    });
-   const ids=Object.keys(data.wind||{}),wind=ids.filter(id=>s.bag.includes(id));
-   if(wind.length)groups.push('<section class="zc-sub"><b>Мастерская ветра · '+wind.length+' из '+ids.length+'</b>'+
-     copy(wind.map(id=>data.wind[id]).join(' · '))+'</section>');
+   for(const [label,set] of [['Мастерская ветра',data.wind],['Осенняя теплица',data.autumn]]){
+     const ids=Object.keys(set||{}),found=ids.filter(id=>s.bag.includes(id));
+     if(found.length)groups.push('<section class="zc-sub"><b>'+label+' · '+found.length+' из '+ids.length+'</b>'+
+       copy(found.map(id=>set[id]).join(' · '))+'</section>')
+   }
    return title('Кабинет коллекций','Сумка Веги')+
      copy('Здесь остаются твои находки, даже если начать главу заново.')+groups.join('')
  }
@@ -342,8 +416,8 @@
     ['Сохранения','При входе в тренажёр гостевые находки добавятся в выбранный профиль в этом браузере. Очистка данных сайта удалит коллекцию.']
    ].map(([h,t])=>'<div class="zc-sub"><b>'+h+'</b>'+copy(t)+'</div>').join('')+act('home','В кабинет')
  }
- const views={home,bag,animals,items,legends,pet,artifact,relic,guide,secret,wheart};
- const parent={bag:'home',wheart:'home',pet:'animals',artifact:'items',relic:'legends',secret:'legends',guide:'home'};
+ const views={home,bag,animals,items,legends,pet,artifact,relic,guide,secret,wheart,aclock};
+ const parent={bag:'home',wheart:'home',aclock:'home',pet:'animals',artifact:'items',relic:'legends',secret:'legends',guide:'home'};
  function render(reset=true){
    stopBeat();
    const s=T.state(name);
@@ -443,11 +517,13 @@
    }catch{return false}
  }
  cabinet.addEventListener('click',e=>{
+   if(e.target.closest('.zc-almanac .zc-clock')){turn($('[data-z="turn"]'));return}
    const b=e.target.closest('[data-z]');
    if(!b||b.disabled)return;
    const k=b.dataset.z,i=Number(b.dataset.i);
    if(k==='close'){cabinet.close();return}
    if(k==='beat'){heartbeat(b);return}
+   if(k==='turn'){turn(b);return}
    if(Object.hasOwn(views,k)){show(k,i);return}
    if(k==='go'){go(i);return}
    if(k==='trainer'){document.getElementById('trainer')?.click();return}

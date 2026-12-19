@@ -1,7 +1,7 @@
 // Последний вдох дракона. Идентификаторы трёх прежних опытов остаются прежними.
 ;(()=>{
 'use strict';
-if(!window.WindTasks||!window.WindChem||!window.windInfo)return;
+if(!window.createInvestigation||!window.WindTasks||!window.WindChem||!window.windInfo)return;
 const scenes={
  annex:{name:'Мастерская ветра',floor:218,music:'lab',sym:'compass',img:'img/wind.webp',
    points:[['hall','Выход',42,133],['side0','Меха',134,123],['wnotes','Дневник',239,102],['wkit','Инструменты',347,139],['wlab','Лаборатория',438,98]]},
@@ -14,11 +14,10 @@ const scenes={
 };
 const daylight='img/wind-dawn.webp';
 const mira='img/wind-mira.webp',ren='img/wind-ren.webp';
-const rooms=Object.keys(scenes);
 const inside=k=>Object.hasOwn(scenes,k);
 function install(table,images){
  for(const [key,room] of Object.entries(scenes)){
-   table[key]={...room,wind:true};images[key]=room.img;
+   table[key]={...room,expedition:true};images[key]=room.img;
  }
 }
 function update(key,d,table,imgs,place){
@@ -60,10 +59,6 @@ function paint(ctx,room,d,t,quiet){
  }
  ctx.restore()
 }
-const path=['wnotes','side0','side1','wsample','wchem','wfuel','side2','wvent','wchoice','wend'];
-const extra=['wkit','wenzyme','wglow','wseal'];
-const hubs={wnotes:'annex',side0:'annex',side1:'wlab',wsample:'wlab',wchem:'wboiler',wfuel:'wboiler',side2:'wcore',wvent:'wcore',wchoice:'wcore',wend:'wcore',
- wkit:'annex',wenzyme:'wlab',wglow:'wboiler',wseal:'wcore'};
 const gifts=[
  ['wkit','bag','Набор механика','Трещотка, ключ и маслёнка. Открой набор в мастерской и проверь двойное дно.'],
  ['wenzyme','flask','Хрустальный фермент','На грани кристалла выгравирован знак механика. В косом свете он открывает тайные строки.'],
@@ -116,40 +111,26 @@ const files={
  'В рапорте Рен поменял подписи местами. Под его печатью спрятан тайник с настоящим приказом.']
 };
 const tasks={...window.WindTasks,...window.WindChem};
-const model=id=>id.startsWith('side')?window.windInfo[0][+id.slice(-1)]:tasks[id.slice(1)];
-const doneCount=(d,list)=>list.filter(k=>d[k]).length;
-const permitted=(d,r)=>r==='annex'||r==='wlab'&&d.wnotes&&d.side0||r==='wboiler'&&d.wsample||r==='wcore'&&d.wfuel;
 
 function create(ui){
- const {s,travel,show,close,mark,recordAnswer,btn,main,group,p,grid,feedback,art,note,mix,entry,goal,quote,excursion,openCabinet,miss,trainerButton}=ui;
- const d=()=>s.done,owner=()=>window.Trove?.user()||'';
- const act=(id,label,fn,style='',attrs='')=>btn(label,fn,style,`data-w="${id}" ${attrs}`);
- const primary=(id,label,fn)=>act(id,label,fn,'primary');
- const visitor=()=>d().wguard?'Дежурная смена':'Город на крыльях';
- const next=()=>path.find(k=>!d()[k])||'wend';
- function target(){
-   const key=next(),here=rooms.indexOf(s.room),need=rooms.indexOf(hubs[key]);
-   return here===need?key:rooms[here+Math.sign(need-here)]
+ const {s,travel,show,close,mark,recordAnswer,group,p,feedback,note,mix,entry,quote,openCabinet,excursion,miss,trainerButton}=ui;
+ const route=window.createInvestigation(ui,{
+   chapter:1,prefix:'w',scenes,files,gifts,tasks,title:'Последний вдох дракона',caption:'Ветер',
+   start:['Таинственное письмо','Прочти послание','letter'],mapName:'Карта мастерской',returnText:'Вернуться в мастерскую'
+ },{enter,book,visitor,hint,more,portrait,outcome,decision,post,end,toolbox,
+   help:id=>id==='wfuel'?note('НАДН приносит электроны. H⁺ — ион водорода. АДФ присоединяет фосфат, и получается АТФ. Матрикс — внутреннее пространство митохондрии.'):''});
+ const {d,owner,act,primary,next,count,meter,image,mail,onward,model,map,task}=route;
+ function visitor(){return d().wguard?'Дежурная смена':'Город на крыльях'}
+ function portrait(id){
+   return id==='wfuel'?image(mira,'Мира и заводной крапивник Клёпка'):id==='wchoice'?image(ren,'Рен у переговорного окна'):''
  }
- function focus(){
-   const id=target();
-   return scenes[s.room].points.find(pt=>pt[0]===id)?.[2]||240
+ function more(id){
+   if(id==='wfuel')return act('mira','Поспорить с Мирой',()=>talk('mira'));
+   if(id==='wvent')return act('ren','Расспросить Рена',()=>talk('ren'));
+   if(id==='wkit')return act('drawer','Проверить двойное дно',()=>secret('waux'));
+   if(id==='wseal')return act('archive','Открыть тайник под печатью',()=>secret('wproof'));
+   return ''
  }
- function header(){return 'Ветер · '+(rooms.indexOf(s.room)+1)+' из 4'}
- function task(){
-   const id=target();
-   if(!d().wintro)return ['Таинственное письмо','Прочти послание','letter'];
-   if(inside(id))return [scenes[id].name,'Перейди в следующий зал',scenes[id].sym];
-   if(d().wend)return [visitor(),'Итоги и побочные дела','stars'];
-   return files[id]
- }
- const count=()=>doneCount(d(),extra);
- function meter(){
-   const steps=doneCount(d(),path);
-   return `<div class="ws-progress"><span>Пройдено ${steps}/10</span><span>Поручения ${count()}/4</span></div><div class="ws-line" aria-hidden="true">${path.map(k=>'<i class="'+(d()[k]?'lit':'')+'"></i>').join('')}</div>`
- }
- const image=(src,alt)=>`<img class="ws-scene" src="${src}" alt="${alt}">`;
- const mail=msg=>`<blockquote class="ws-mail">${msg}</blockquote>`;
  function enter(){
    if(!inside(s.room))travel('annex');else close();
    if(d().wintro)return;
@@ -167,32 +148,6 @@ function create(ui){
      (d().side0?feedback('Прежние опыты зачтены. Открой дневник, чтобы продолжить историю.',true):'')+
      group(primary('begin','Найти дневник Миры',()=>begin(false)),act('listen','Ответить на стук',listen))+
      note('4 зала · 10 сюжетных шагов · 4 поручения. После каждого задания можно сделать перерыв.'),'Мастерская ветра','letter')
- }
- function onward(){close();goal()}
- function goTo(id){
-   if(!d().wintro)return enter();
-   if(inside(id))return play(id);
-   if(s.room!==hubs[id])travel(hubs[id]);
-   close();play(id)
- }
- function map(){
-   const subs=()=>extra.map((key,i)=>{
-     const enabled=permitted(d(),rooms[i]);
-     const status=d()[key]?'check':enabled?'star':'lock';
-     return act(key,icon(status,23)+'<span><b>'+files[key][0]+'</b><small>'+scenes[rooms[i]].name+(d()[key]?' · Готово':'')+'</small></span>',()=>goTo(key),'ws-case',enabled?'':'disabled')
-   });
-   show('Карта мастерской',()=>meter()+
-    group(primary('main',d().wend?'Вернуться к финалу':task()[1],onward))+
-    '<div class="ws-map">'+rooms.map((k,i)=>{
-      const open=permitted(d(),k),room=scenes[k];
-      return act(k,image(Images[k],'')+'<span>'+icon(open?k===s.room?'check':'right':'lock',19)+room.name+'</span>',()=>k===s.room?close():play(k),k===s.room?'ws-room here':'ws-room',open?'':'disabled')
-    }).join('')+'</div>'+
-    '<h2>Поручения</h2><div class="ws-cases">'+subs().join('')+'</div>'+
-    group(act('book','Улики и тайники',book),act('album','К четырём сценам',excursion.album),act('back','Вернуться в главу',excursion.back)),'Последний вдох дракона','map')
- }
- function journal(){
-   if(!d().wintro)return '';
-   return '<h2>Мастерская ветра</h2>'+meter()+group(act('resume','Вернуться в мастерскую',enter))
  }
  function book(){
    const pages=s.history.filter(k=>files[k]).reverse();
@@ -330,81 +285,7 @@ function create(ui){
        trainerButton(),act('cases','Карта и поручения',map),act('alternate','Посмотреть другой исход',replay),
        act('album','К другим приключениям',excursion.album),act('back','Вернуться в главу',excursion.back)),'Письмо отправлено','stars')
  }
- function won(id){
-   if(id==='wend')return end();
-   const gift=id==='side2'?excursion.item:gifts.find(a=>a[0]===id);
-   const side=extra[rooms.indexOf(s.room)];
-   show(id==='wchoice'?visitor():files[id][0],()=>p(outcome(id))+
-     (model(id)?.why?feedback(model(id).why,true):'')+
-     (gift?note('В сумке · '+gift[2]):'')+
-     group(primary('next',task()[1],onward),
-       !d()[side]&&!extra.includes(id)?act('offer','Поручение · '+files[side][0],()=>play(side),'ws-offer'):'',
-       act('stay','Осмотреться',close),
-       id==='wfuel'?act('mira','Поспорить с Мирой',()=>talk('mira')):'',
-       id==='wvent'?act('ren','Расспросить Рена',()=>talk('ren')):'',
-       id==='wkit'?act('drawer','Проверить двойное дно',()=>secret('waux')):'',
-       id==='wseal'?act('archive','Открыть тайник под печатью',()=>secret('wproof')):'',
-       extra.includes(id)?act('map','Все поручения',map):'')+meter(),'Запись в дневнике','check');
-   const toast=document.querySelector('#dialog > .zc-toast');
-   if(toast){
-     const dest=document.querySelector('#sheet .feedback');
-     if(dest){dest.append(toast.cloneNode(true));toast.remove()}
-   }
- }
- function run(id){
-   const info=model(id),who=owner(),epoch=s.epoch;
-   function valid(){
-     if(owner()===who&&epoch===s.epoch)return true;
-     show('Сохранение изменилось',()=>p('В другой вкладке сменился ученик или началась новая игра. Вернись к заданию.')+group(main('На карту',map)));
-     return false
-   }
-   const win=guard=>{
-     if(!valid())return;
-     if(id==='wchoice'&&guard===true&&!d().wchoice)mark('wguard');
-     mark(id);
-     if(!d()[id])return;
-     if(info?.id)recordAnswer(info.id,true);
-     Ambience.play(id==='wend'||id==='side2'?'win':'correct');won(id)
-   };
-   if(id==='wkit')return toolbox(win);
-   if(id==='wchoice')return decision(win);
-   if(id==='wend')return post(win);
-   const controls={...ui,win,miss(){if(valid())miss(info.id)},
-     show(title,body){show(title,body,scenes[s.room].name+' · '+(extra.includes(id)?'Поручение':(path.indexOf(id)+1)+'/10'),files[id][2])}};
-   if(id.startsWith('side'))window.windLeaf(1,+id.slice(-1),controls);
-   else info.run(controls)
- }
- function play(id){
-   if(id==='hall')return excursion.back();
-   if(!d().wintro)return enter();
-   if(inside(id)&&permitted(d(),id))return travel(id);
-   if(!files[id]||(!extra.includes(id)&&id!==next()&&!d()[id])){
-     return show('Сначала нужна зацепка',()=>p('Подойди к следующей точке расследования. Она отмечена золотым ромбом.')+
-       group(primary('next',task()[1],onward),act('map','Карта мастерской',map)),scenes[s.room].name,'lock')
-   }
-   if(d()[id]){
-     if(id==='wend')return end();
-     return show(files[id][0],()=>p(outcome(id))+(model(id)?.why?feedback(model(id).why,true):'')+
-       group(model(id)?primary('run','Повторить опыт',()=>run(id)):'',
-         id==='wfuel'?act('mira','Поспорить с Мирой',()=>talk('mira')):'',
-       id==='wvent'?act('ren','Расспросить Рена',()=>talk('ren')):'',
-       id==='wkit'?act('drawer','Проверить двойное дно',()=>secret('waux')):'',
-         id==='wseal'?act('archive','Открыть тайник',()=>secret('wproof')):'',
-         act('next',task()[1],onward),act('stay','Осмотреться',close)),'Из дневника',files[id][2])
-   }
-   const step=files[id],info=model(id),side=extra.includes(id);
-   function intro(help=false){
-     show(step[0],()=>meter()+
-       (id==='wfuel'?image(mira,'Мира и заводной крапивник Клёпка'):id==='wchoice'?image(ren,'Рен у переговорного окна'):'')+
-       p(step[3])+(help?quote(info.hint)+
-         (id==='wfuel'?note('НАДН приносит электроны. H⁺ — ион водорода. АДФ присоединяет фосфат, и получается АТФ. Матрикс — внутреннее пространство митохондрии.'):''):'')+
-       group(primary('run',step[1],()=>run(id)),info?.hint&&!help?act('hint','Подсказка',()=>intro(true)):'',
-         side?act('later','Оставить на потом',close):''),
-       side?'Поручение · '+scenes[s.room].name:'История · '+(path.indexOf(id)+1)+' из 10',step[2])
-   }
-   intro()
- }
- return {enter,target,task,focus,header,play,hint,book,journal,map,items:gifts}
+ return route
 }
-window.WindStory=Object.freeze({install,inside,create,update,paint})
+window.WindStory=Object.freeze({install,inside,create,update,paint,theme:'wind',intro:'wintro'})
 })();
