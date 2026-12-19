@@ -26,7 +26,7 @@ if(trip){
     ...trip.steps.map(({spot},i)=>['side'+i,spot,...trip.points[i]])
   ]};
 }
-const expedition=chapterId===1?window.WindStory:chapterId===2?window.AutumnStory:null;
+const expedition=chapterId===1?window.WindStory:chapterId===2?window.AutumnStory:chapterId===3?window.PostStory:null;
 if(trip&&expedition)expedition.install(Rooms,Images);
 const islandPanorama='img/haven.webp';
 const railPanorama='img/valley.webp';
@@ -62,6 +62,7 @@ function makeWorld(interact,talk){
   function opening(){if(story)return Math.min(240,point(firstStep)[2]+view.clientWidth/scale*.23);return Math.min(240,180+Math.max(0,view.clientWidth/scale-180)*.32)}
   function change(name,focus,from){
     room=name;initial=room==='hall'&&!from;
+    document.body.classList.toggle('post-scene',chapterId===3&&!!expedition?.inside(room));
     document.body.classList.toggle('autumn-scene',chapterId===2&&!!expedition?.inside(room));
     el('place').src=Images[room];
     el('room').textContent=Rooms[room].name;

@@ -399,7 +399,7 @@
   @media(max-width:520px){.gdl{grid-template-columns:1fr}.gdl dd{margin-bottom:6px}.gweek{margin-left:0}.gset>span:first-child{flex-basis:100%}}
   @media(prefers-reduced-motion:reduce){.gline.show,.explain.show,.hook.show,.support.show,.chip{animation:none}}
 </style>
-<link rel="stylesheet" href="observatory/cabinet.css?v=3">
+<link rel="stylesheet" href="observatory/cabinet.css?v=4">
 </head>
 <body>
 <div class="wrap">
@@ -602,8 +602,8 @@
 <script src="quiz-data.js"></script>
 <script src="stats.js"></script>
 <script src="observatory/treasure.js?v=2"></script>
-<script src="observatory/collection-data.js?v=4"></script>
-<script src="observatory/cabinet.js?v=5"></script>
+<script src="observatory/collection-data.js?v=5"></script>
+<script src="observatory/cabinet.js?v=6"></script>
 <script src="observatory/sky-bank.js?v=1"></script>
 <script src="observatory/sky-progress.js?v=2"></script>
 <script src="observatory/guest.js?v=1"></script>
@@ -1323,7 +1323,7 @@
   const gardenRoutes={
     1:{chapter:'I',subject:'Ферменты и дыхание',image:'wind',parts:[['ch4',2],['ch9',3]]},
     2:{chapter:'II',subject:'Фотосинтез',image:'autumn-hall',parts:[['ch7',5]]},
-    3:{chapter:'III',subject:'Пищеварение',image:'bakery',parts:[['ch8',5]]},
+    3:{chapter:'III',subject:'Пищеварение',image:'post-hall',parts:[['ch8',5]]},
     4:{chapter:'IV',subject:'Экология',image:'pier',parts:[['ch10',5]]}
   };
   const gardenParams=new URLSearchParams(location.search);
@@ -1345,6 +1345,13 @@
       ['ch7-023','ch7-024','ch7-025'], // откуда берётся кислород
       ['ch7-035','ch7-043','ch7-044'], // углерод сахаров и запас крахмала
       ['ch7-049','ch7-050','ch7-052']  // освещённость и газообмен
+    ]},
+    3:{param:'post',name:'Почтовый вагон',subject:'Пищеварение, кислотность и всасывание',groups:[
+      ['ch8-016','ch8-017','ch8-065'], // жевание и расщепление крахмала
+      ['ch8-026','ch8-027','ch8-028'], // соляная кислота и защита желудка
+      ['ch8-035','ch8-037','ch8-038'], // ответ на кислый химус и гидрокарбонаты
+      ['ch8-032','ch8-033','ch8-036'], // желчь и пищеварительные ферменты
+      ['ch8-041','ch8-063','ch8-064']  // всасывание в кровь и лимфу
     ]}
   };
   const sceneRoute=gardenScenes[gardenFrom];

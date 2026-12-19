@@ -270,6 +270,65 @@
    btn.textContent=seasons[i][1];
    $('.zc-almanac .zc-sub').innerHTML=clockInfo(i)
  }
+ const hasCompass=s=>data.post&&s.bag.includes('3.pcompass');
+ const routes=[
+   ['Хлеб','Глюкоза → кровь → печень','Ферменты расщепляют крахмал до глюкозы. Из капилляров ворсинок кровь несёт её по воротной вене в печень.'],
+   ['Яйцо','Аминокислоты → кровь → печень','Расщепление белка начинается в желудке. Из тонкой кишки аминокислоты с кровью идут в печень. Из них клетки строят свои белки.'],
+   ['Масло','Жиры → лимфа → кровь','Клетки ворсинок вновь собирают жиры и упаковывают их в частицы — хиломикроны. Те попадают в лимфу, затем в кровь.'],
+   ['Вода','Вода → кровь','Вода проходит через стенку кишки за счёт осмоса. Большая часть всасывается в тонкой кишке. В толстой процесс продолжается.']
+ ];
+ // Латунный обод, четыре самоцвета, стрелка и конверт с печатью на сетке 72 × 72.
+ const compassDial=disk(35,'#140f2b',1)+disk(34,'#733339',1)+disk(33,'#ffc460')+
+   disk(31,'#bd6529')+disk(29,'#f6a349')+disk(27,'#693335')+disk(26,'#ffe68b')+
+   disk(25,'#0c183e')+disk(23,'#16375c')+
+   ['#ff7468','#73f9aa','#ffbf42','#56eaff'].map((gem,i)=>`
+   <g transform="rotate(${90*i} 36 36)">
+     <path fill="#ffec9f" d="M20 9h3v3h-3zM24 7h2v3h-2zM46 7h2v3h-2zM49 9h3v3h-3zM17 12h2v2h-2zM53 12h2v2h-2z"/>
+     <path fill="#417592" d="M19 19h3v2h2v2h3v2h4v6h-6v-4h-2v-3h-2v-2h-2z"/>
+     <path fill="#9ee7dd" d="M19 19h2v2h2v2h2v2h2v2h-2v-2h-2v-2h-2v-2h-2zM24 16h2v3h-2zM46 16h2v3h-2z"/>
+     <path fill="#612931" d="M34 0h4v2h3v2h2v6h-2v2h-3v2h-4v-2h-3v-2h-2V4h2V2h3z"/>
+     <path fill="#fff2a6" d="M34 1h4v2h2v2h2v3H30V5h2V3h2z"/>
+     <path fill="#da7928" d="M30 7h12v2h-2v2h-2v2h-4v-2h-2V9h-2z"/>
+     <path fill="#2f2447" d="M34 3h4v2h2v4h-2v2h-4V9h-2V5h2z"/>
+     <path fill="${gem}" d="M35 4h2v1h1v1h1v2h-1v1h-1v1h-2V9h-1V8h-1V6h1V5h1z"/>
+     <path fill="#fff" d="M34 5h2v2h-2z"/>
+   </g>`).join('')+`
+   <g class="zc-cursor">
+     <path fill="#2478aa" d="M29 38h14v6h-2v4h-2v4h-2v4h-2v-4h-2v-4h-2v-4h-2z"/>
+     <path fill="#89ecec" d="M29 38h7v18h-1v-4h-2v-4h-2v-4h-2z"/>
+     <path fill="#e63845" d="M35 14h2v4h2v4h2v4h2v5h2v4H27v-4h2v-5h2v-4h2v-4h2z"/>
+     <path fill="#ff9775" d="M35 14h1v20h-8v-3h1v-5h2v-4h2v-4h2z"/>
+     <path fill="#fffbd6" d="M35 14h2v4h-2v4h-2v4h-2v4h-2v-4h2v-4h2v-4h2z"/>
+   </g>
+   <path fill="#281934" d="M25 28h22v2h2v13h-2v2H25v-2h-2V30h2z"/>
+   <path fill="#cf702c" d="M25 30h22v13H25z"/>
+   <path fill="#ffcf68" d="M25 32h22v9H25z"/>
+   <path fill="#fff7cb" d="M25 30h22v2h-3v2h-3v2H31v-2h-3v-2h-3zM25 40h3v-2h3v-2h2v2h-2v2h-3v1h-3zM39 36h2v2h3v2h3v1h-3v-1h-3v-2h-2z"/>
+   <path fill="#983140" d="M25 32h3v2h3v1h3v-1h4v1h3v-1h3v-2h3v2h-3v2h-3v1h-1v3h-2v2h-4v-2h-2v-3h-1v-1h-3v-2h-3z"/>
+   <path fill="#ff5849" d="M34 35h4v1h1v3h-1v1h-4v-1h-1v-3h1z"/>
+   <path fill="#fff7cb" d="M34 36h2v2h-2z"/>`;
+ const compassFace=step=>`<svg class="zc-compass" viewBox="0 0 72 72" data-route="${step%routes.length}" style="--zc-angle:${step*90}deg" aria-hidden="true" shape-rendering="crispEdges">${compassDial}</svg>`;
+ const nextParcel=i=>'Дальше · '+routes[(i+1)%routes.length][0];
+ function routeInfo(i){
+   const [parcel,path,detail]=routes[i];
+   return '<b>'+parcel+' · '+(i+1)+' из '+routes.length+'</b><strong>'+path+'</strong>'+copy(detail)
+ }
+ function pcompass(s){
+   if(!hasCompass(s))return home(s);
+   const step=Number(panel),i=step%routes.length;
+   return title('Почтовый вагон · особая награда',data.post['3.pcompass'])+
+     '<div class="zc-almanac">'+compassFace(step)+act('dispatch',nextParcel(i))+
+     '<section class="zc-sub" role="status" aria-atomic="true">'+routeInfo(i)+'</section></div>'
+ }
+ function dispatch(btn){
+   const face=$('.zc-compass');
+   panel=Number(panel)+1;
+   const i=panel%routes.length;
+   face.style.setProperty('--zc-angle',panel*90+'deg');
+   face.dataset.route=i;
+   btn.textContent=nextParcel(i);
+   $('.zc-almanac .zc-sub').innerHTML=routeInfo(i)
+ }
  function home(s){
    const i=s.pets.indexOf(0),a=s.built.findIndex((v,j)=>!v&&s.parts[j]===T.need(j)),r=s.relics.findIndex((v,j)=>ready(s,j));
    const step=s.streak%10,goal=step<3?3:step<5?5:10;
@@ -284,6 +343,7 @@
    const link=game?(document.getElementById('trainer')?act('trainer','Перейти в тренажёр',0,true,'outline'):''):
      act('go','В игру · '+chapters[onward],onward,true,'outline');
    return title('Нулевой сад · '+html(name||'Гость'),'Кабинет коллекций')+desk(s)+
+     (hasCompass(s)?row(compassFace(0),data.post['3.pcompass'],'Почтовый вагон · Отправить посылку','pcompass'):'')+
      (hasClock(s)?row(clockFace(2),data.autumn['2.aclock'],'Осенняя теплица · Сменить сезон','aclock'):'')+
      (hasHeart(s)?row(dragonJewel,data.wind['1.wheart'],'Мастерская ветра · Послушать','wheart'):'')+suggest+
      button('guide',chest([3,5,10].indexOf(goal))+`<span><b>${['Бронзовый','Серебряный','Золотой'][[3,5,10].indexOf(goal)]} сундук · ${step}/${goal}</b>
@@ -302,7 +362,7 @@
      return '<section class="zc-sub"><b>'+numbers[i]+' · '+chapters[i]+'</b>'+
        copy(found.map(id=>items[id]).join(' · '))+'</section>'
    });
-   for(const [label,set] of [['Мастерская ветра',data.wind],['Осенняя теплица',data.autumn]]){
+   for(const [label,set] of [['Мастерская ветра',data.wind],['Осенняя теплица',data.autumn],['Почтовый вагон',data.post]]){
      const ids=Object.keys(set||{}),found=ids.filter(id=>s.bag.includes(id));
      if(found.length)groups.push('<section class="zc-sub"><b>'+label+' · '+found.length+' из '+ids.length+'</b>'+
        copy(found.map(id=>set[id]).join(' · '))+'</section>')
@@ -416,8 +476,8 @@
     ['Сохранения','При входе в тренажёр гостевые находки добавятся в выбранный профиль в этом браузере. Очистка данных сайта удалит коллекцию.']
    ].map(([h,t])=>'<div class="zc-sub"><b>'+h+'</b>'+copy(t)+'</div>').join('')+act('home','В кабинет')
  }
- const views={home,bag,animals,items,legends,pet,artifact,relic,guide,secret,wheart,aclock};
- const parent={bag:'home',wheart:'home',aclock:'home',pet:'animals',artifact:'items',relic:'legends',secret:'legends',guide:'home'};
+ const views={home,bag,animals,items,legends,pet,artifact,relic,guide,secret,wheart,aclock,pcompass};
+ const parent={bag:'home',wheart:'home',aclock:'home',pcompass:'home',pet:'animals',artifact:'items',relic:'legends',secret:'legends',guide:'home'};
  function render(reset=true){
    stopBeat();
    const s=T.state(name);
@@ -517,6 +577,7 @@
    }catch{return false}
  }
  cabinet.addEventListener('click',e=>{
+   if(e.target.closest('.zc-almanac .zc-compass')){dispatch($('[data-z="dispatch"]'));return}
    if(e.target.closest('.zc-almanac .zc-clock')){turn($('[data-z="turn"]'));return}
    const b=e.target.closest('[data-z]');
    if(!b||b.disabled)return;
@@ -524,6 +585,7 @@
    if(k==='close'){cabinet.close();return}
    if(k==='beat'){heartbeat(b);return}
    if(k==='turn'){turn(b);return}
+   if(k==='dispatch'){dispatch(b);return}
    if(Object.hasOwn(views,k)){show(k,i);return}
    if(k==='go'){go(i);return}
    if(k==='trainer'){document.getElementById('trainer')?.click();return}

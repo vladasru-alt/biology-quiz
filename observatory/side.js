@@ -34,7 +34,7 @@ const trips=window.SideTrip=[
     ctx.restore()
   }},
  {name:'Почтовый вагон',quest:'Доставь три посылки',sym:'letter',music:'lab',
-  img:'img/post.webp',door:[44,139],points:[[122,99],[268,89],[410,121]],floor:222,
+  img:'img/post-hall.webp',door:[44,139],points:[[122,99],[268,89],[410,121]],floor:222,
   steps:window.mailInfo[0],run:window.mailValley,
   item:['Крылатая марка','Её хватит на одно письмо в любое место и время. Даже на вчерашнее утро.'],
   paint(ctx,t){
@@ -83,8 +83,10 @@ window.createExcursion=({s,progress,travel,switchChapter,show,close,mark,recordA
  function card(number){
    const scene=trips[number-1],k=progress.sideCount(number);
    const caption=number===1&&window.WindStory?'Последний вдох дракона · 4 зала':
-     number===2&&window.AutumnStory?'Кто украл осень? · 4 зала':scene.quest;
-   return btn(`<img src="${scene.img}" alt=""><span><b>${scene.name}</b><small>${k===3?scene.item[0]:caption}</small></span><em>${k===3?'✓':number<=2?'→':k+'/3'}</em>`,
+     number===2&&window.AutumnStory?'Кто украл осень? · 4 зала':
+     number===3&&window.PostStory?'Посылка без адреса · 4 зала':scene.quest;
+   const subtitle=k!==3?caption:number===3&&window.PostStory?'Посылка без адреса · '+scene.item[0]:scene.item[0];
+   return btn(`<img src="${scene.img}" alt=""><span><b>${scene.name}</b><small>${subtitle}</small></span><em>${k===3?'✓':number<=3?'→':k+'/3'}</em>`,
      ()=>visit(number),'side-card',`data-side-room="${number}"`)
  }
  function button(){
@@ -97,7 +99,7 @@ window.createExcursion=({s,progress,travel,switchChapter,show,close,mark,recordA
       p('Четыре находки сложились в маленький мир. За один оборот поезда здесь проходит целая осень. Дракон греет лапами стекло, чтобы последняя песчинка не замёрзла.')+
       '<div class="side-time" aria-live="polite" data-time>Рассвет. Дракон делает первый вдох, и с травы слетают капельки росы.</div>'+
       group(btn('Перевернуть часы',turn,'primary','data-turn')) :
-      p('Разыщи механика в Мастерской ветра и узнай, кто украл осень в теплице. В вагоне и долине пройди по три опыта. Собери четыре находки, чтобы открыть «Остров в часах».'))+
+      p('Разыщи механика в Мастерской ветра и узнай, кто украл осень в теплице. Найди адресата посылки в почтовом вагоне и верни лес в Долину времени. Собери четыре находки, чтобы открыть «Остров в часах».'))+
     '<div class="side-route">'+trips.map((_,i)=>card(i+1)).join('')+'</div>'+
     (s.room==='annex'?group(btn('Вернуться в главу',back,'','data-side-back')):'')+
     note(progress.persistent?'Находки хранятся вместе с главами в этом браузере.':'Хранилище недоступно. При смене главы находки пропадут.'),

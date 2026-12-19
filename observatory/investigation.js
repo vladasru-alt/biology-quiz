@@ -1,4 +1,4 @@
-// Общая навигация двух расследований. Сценарии задают персонажей, комнаты и развязку.
+// Общая навигация расследований. Сценарии задают персонажей, комнаты и развязку.
 ;(()=>{
 'use strict';
 window.createInvestigation=function(ui,config,story){
@@ -13,7 +13,9 @@ window.createInvestigation=function(ui,config,story){
  for(const [r,room] of Object.entries(scenes))for(const [id] of room.points)hubs[id]=r;
  const introId=key('intro'),decisionId=key('choice'),last=key('end');
  hubs[last]=hubs[decisionId];
- const model=id=>id.startsWith('side')?window.windInfo[chapter-1][+id.slice(-1)]:tasks[id.slice(1)];
+ const legacy=chapter<=2?window.windInfo[chapter-1]:window.mailInfo[chapter-3];
+ const runLegacy=chapter<=2?window.windLeaf:window.mailValley;
+ const model=id=>id.startsWith('side')?legacy[+id.slice(-1)]:tasks[id.slice(1)];
  const permitted=(state,r)=>r==='annex'||(r===rooms[1]&&state[key('notes')]&&state.side0)||
    (r===rooms[2]&&state[key('sample')])||(r===rooms[3]&&state[key('fuel')]);
  const doneCount=(state,list)=>list.filter(k=>state[k]).length;
@@ -112,7 +114,7 @@ window.createInvestigation=function(ui,config,story){
    if(id===key('kit')&&story.toolbox)return story.toolbox(win);
    const controls={...ui,win,miss(){if(valid())miss(info.id)},
      show(title,body){show(title,body,scenes[s.room].name+' · '+(extra.includes(id)?'Поручение':(path.indexOf(id)+1)+'/10'),files[id][2])}};
-   if(id.startsWith('side'))window.windLeaf(chapter,+id.slice(-1),controls);
+   if(id.startsWith('side'))runLegacy(chapter,+id.slice(-1),controls);
    else info.run(controls)
  }
  function play(id){

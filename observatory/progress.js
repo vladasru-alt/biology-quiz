@@ -11,8 +11,8 @@ function createProgress(onUpdate){
     console:['scope'],pond:['scope'],tree:['console']
   };
   const prerequisites={...base,side0:[],side1:['side0'],side2:['side1']};
-  const prefix=chapterId===1?'w':chapterId===2?'a':'';
-  const expanded=chapterId===1?!!window.WindStory:chapterId===2&&!!window.AutumnStory;
+  const prefix=chapterId===1?'w':chapterId===2?'a':chapterId===3?'p':'';
+  const expanded=chapterId===1?!!window.WindStory:chapterId===2?!!window.AutumnStory:chapterId===3&&!!window.PostStory;
   const workshop={};
   // Сначала восстанавливаем прежнюю цепочку side0…side2, затем новые записи.
   // В зависимостях каждой главы префикс применяется только к новым ключам.

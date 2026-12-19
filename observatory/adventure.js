@@ -155,7 +155,7 @@ function mark(k){
  const fresh=!d()[k];
  if(fresh){s.done[k]=true;s.history.push(k);save();refresh();if(musical()&&bars.includes(k))Ambience.flute([bars.indexOf(k)])}
  recordAnswer(sceneQuestion(k),true);
- if(fresh&&d()[k]&&items.some(([id])=>id===k))window.Trove?.collect?.([chapterId+'.'+(k==='wend'?'wheart':k==='aend'?'aclock':k)]);
+ if(fresh&&d()[k]&&items.some(([id])=>id===k))window.Trove?.collect?.([chapterId+'.'+(k==='wend'?'wheart':k==='aend'?'aclock':k==='pend'?'pcompass':k)]);
  if(fresh&&k===lastStep&&d()[k])window.Cabinet?.finish(chapterId)
 }
 let actions=[];
@@ -479,7 +479,7 @@ function bag(){
  const found=items.filter(([id])=>d()[id]);
  show('Сумка Веги',()=>p(found.length?'Вега сама достанет нужный предмет у прибора.':adventure.empty)+
  found.map(([,im,name,info])=>`<div class="item">${icon(im,34)}<div><b>${name}</b>${p(info)}</div></div>`).join('')+
- group(main(nextText()[1],onward),inWorkshop()?btn(chapterId===2?'Поручения теплицы':'Открыть дела мастерской',workshop.map):'',d().side2?sceneButton():''), 'Находки','bag')
+ group(main(nextText()[1],onward),inWorkshop()?btn(chapterId===3?'Поручения в вагоне':chapterId===2?'Поручения теплицы':'Открыть дела мастерской',workshop.map):'',d().side2?sceneButton():''), 'Находки','bag')
 }
 function map(){
  if(inWorkshop())return workshop.map();
