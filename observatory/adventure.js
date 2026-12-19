@@ -76,10 +76,13 @@ const tasks=story?story.tasks:{
  tree:['Сердце сада','Зажги древо света','stars'],
  end:['Сад проснулся','Открой итоги приключения','stars']
 };
+const inWorkshop=()=>chapterId===1&&window.WindStory?.inside(s.room);
 function arrival(){
+ if(inWorkshop())return workshop.focus();
  return s.room==='annex'?excursion.focus():undefined
 }
 function target(){
+ if(inWorkshop())return workshop.target();
  if(s.room==='annex')return excursion.target();
  if(story)return story.target(s);
  if(d().tree)return 'end';
@@ -90,6 +93,7 @@ function target(){
  return !labDone()?'lab':!gardenDone()?'garden':!d().scope?'scope':'secret';
 }
 function nextText(){
+ if(inWorkshop())return workshop.task();
  if(s.room==='annex')return excursion.task();
  const id=target();
  if(story||id!=='hall')return tasks[id];
@@ -99,7 +103,7 @@ const musical=()=>!!story||Cast.current()?.terms?.sign==='♪';
 const bars=story?story.bars:['shelf','tube','gas','seeds','lens','tree'];
 const earned=()=>bars.flatMap((v,i)=>d()[v]?[i]:[]);
 function refresh(){
- $('location').querySelector('small').textContent=story?adventure.number+' · '+story.title:musical()?Cast.current().title:'Нулевой сад';
+ $('location').querySelector('small').textContent=inWorkshop()?workshop.header():story?adventure.number+' · '+story.title:musical()?Cast.current().title:'Нулевой сад';
  $('stars').innerHTML=icon(musical()?'flute':'stars',24)+'<span>'+(musical()?'Флейта':'Звёзды')+'</span>';
  const [title,desc,art]=nextText();
  $('cat').setAttribute('aria-label',Cast.text('Поговорить с Фосфором'));
@@ -121,11 +125,12 @@ function notice(text){
 function close(){if(dlg.open)dlg.close()}
 function travel(room){
  close();world.cancel();
- if(!d()[firstStep]&&room!=='hall'&&room!=='annex')return direct(...adventure.enter);
+ const destWind=chapterId===1&&window.WindStory?.inside(room);
+ if(!d()[firstStep]&&room!=='hall'&&room!=='annex'&&!destWind)return direct(...adventure.enter);
  if(room==='secret'&&!d()[gateStep])return direct(...adventure.gate);
  const prev=s.room;
- if(room==='annex'&&prev!==room)s.returnRoom=prev;
- if(room!=='annex')delete s.returnRoom;
+ if(room==='annex'&&prev!==room&&!inWorkshop())s.returnRoom=prev;
+ if(room!=='annex'&&!destWind)delete s.returnRoom;
  s.room=room;world.change(room,arrival(),prev);refresh();save('travel');Ambience.play('door')
 }
 function goal(){
@@ -150,7 +155,7 @@ function mark(k){
  const fresh=!d()[k];
  if(fresh){s.done[k]=true;s.history.push(k);save();refresh();if(musical()&&bars.includes(k))Ambience.flute([bars.indexOf(k)])}
  recordAnswer(sceneQuestion(k),true);
- if(fresh&&d()[k]&&items.some(([id])=>id===k))window.Trove?.collect?.([chapterId+'.'+k]);
+ if(fresh&&d()[k]&&items.some(([id])=>id===k))window.Trove?.collect?.([chapterId+'.'+(k==='wend'?'wheart':k)]);
  if(fresh&&k===lastStep&&d()[k])window.Cabinet?.finish(chapterId)
 }
 let actions=[];
@@ -212,6 +217,7 @@ function letter(){
 }
 function catTalk(){
  Ambience.play('cat');
+ if(inWorkshop())return workshop.hint();
  if(s.room==='annex')return excursion.hint();
  const id=target(), lines=story?story.hints:{
   letter:'Конверт подписан твоим именем. Почерк тоже твой. Я уже дважды проверил лапой.',
@@ -425,6 +431,7 @@ function finale(){
  (musical()?scoreLine('tree')+speech('surprise'):'')+group(main('Глава II · Застывший рассвет',()=>switchChapter(2)),...(musical()?[main('Открыть книгу и сыграть',musicBook)]:[]),main(stars()===7?'Открыть созвездие':'Собрать звёзды',starMap),trainerButton(),sceneButton(),atlasButton(),cabinetButton(),btn('Остаться в игре',close),btn('Посмотреть дневник',journal)),'Конец первой главы','stars')
 }
 function interact(id){
+ if(inWorkshop())return workshop.play(id);
  if(s.room==='annex')return id==='hall'?excursion.back():excursion.play(id);
  if(Rooms[id])return travel(id);
  currentScene=id;
@@ -461,22 +468,24 @@ const notes=story?story.notes:{
  tree:['Фонарь','АТФ переносит энергию для работы клетки. Она нужна, например, для синтеза веществ или движения.']
 };
 function journal(){
+ if(inWorkshop())return workshop.book();
  Ambience.play('page');
  show('Дневник Веги',()=>p(subject+' · '+s.history.filter(id=>notes[id]).length+' из 10 записей')+
  group(main(nextText()[1],onward))+
- (excursion?.journal()||'')+
+ (workshop?workshop.journal():(excursion?.journal()||''))+
  s.history.slice().reverse().filter(id=>notes[id]).map(k=>entry(...notes[k])).join('')+note(progress.persistent?'Записи сохраняются в этом браузере.':'Хранилище недоступно. Записи останутся до закрытия страницы.'),chapter,'book')
 }
 function bag(){
  const found=items.filter(([id])=>d()[id]);
  show('Сумка Веги',()=>p(found.length?'Вега сама достанет нужный предмет у прибора.':adventure.empty)+
  found.map(([,im,name,info])=>`<div class="item">${icon(im,34)}<div><b>${name}</b>${p(info)}</div></div>`).join('')+
- group(main(nextText()[1],onward),d().side2?sceneButton():''), 'Находки','bag')
+ group(main(nextText()[1],onward),inWorkshop()?btn('Открыть дела мастерской',workshop.map):'',d().side2?sceneButton():''), 'Находки','bag')
 }
 function map(){
+ if(inWorkshop())return workshop.map();
  show(TRAIN||TIDE?story.title:'Обсерватория',()=>p(TRAIN||TIDE?'Коснись места, чтобы перейти туда.':'Коснись комнаты, чтобы перейти туда.')+
  (excursion?.card()||'')+
- grid(Object.entries(Rooms).filter(([id])=>id!=='annex').map(([id,r])=>{
+ grid(Object.entries(Rooms).filter(([id])=>id!=='annex'&&!Rooms[id].wind).map(([id,r])=>{
    const lock=id==='secret'?!d()[gateStep]:id!=='hall'&&!d()[firstStep];
    return btn(`<img alt="" src="${Images[id]}"><span>${lock?icon('lock',18):''}${id==='secret'&&lock?(TIDE?'Маяк закрыт':TRAIN?'Кабина заперта':'Тайный проход'):r.name}</span>`,
     ()=>{if(id===s.room)close();else travel(id)},'room '+(s.room===id?'here':''))
@@ -650,13 +659,14 @@ function openTrainer(fromAtlas){
  const saved=rememberChapter()&&progress.persistent&&window.SkyProgress?.state().persistent!==false&&window.Trove?.state().persistent!==false;
  if(!saved&&!window.confirm('Браузер не сохраняет часть данных. При переходе можно потерять прогресс игры. Всё равно открыть тренажёр?'))return;
  const path=location.protocol==='file:'?'../index.html':'../';
- location.assign(path+'?garden='+chapterId+(fromAtlas?'&atlas=1':''))
+ location.assign(path+'?garden='+chapterId+(fromAtlas?'&atlas=1':inWorkshop()?'&wind=1':''))
 }
 const trainerButton=(fromAtlas=false)=>hasTrainer?btn(trainerIcon+'Тренажёр',()=>openTrainer(fromAtlas),'trainer-link','data-trainer'):'';
 const excursion=window.createExcursion?.({s,progress,travel,switchChapter,show,close,mark,recordAnswer,
- btn,main,group,p,grid,feedback,art,note,mix,entry,goal});
+ btn,main,group,p,grid,feedback,art,note,mix,entry,goal,enterWind:()=>workshop?.enter()});
+const workshop=chapterId===1&&excursion&&window.WindStory?.create({s,travel,show,close,mark,recordAnswer,btn,main,group,p,grid,feedback,art,note,mix,entry,goal,quote,excursion,openCabinet,miss,trainerButton});
 const sceneButton=()=>excursion?.button()||'';
-const items=excursion?[...baseItems,excursion.item]:baseItems;
+const items=excursion?[...baseItems,excursion.item,...(workshop?.items||[])]:baseItems;
 const atlas=window.createAtlas?.({show,btn,group,p,feedback,escaped,mix,recordAnswer,sheet,chapterId,menu,close,trainerButton});
 const atlasButton=()=>atlas?atlas.entry():'';
 function menu(){
@@ -715,6 +725,7 @@ const playScene=story&&adventure.play(withInstruments({s,show,close,travel,mark,
 world.change(s.room,arrival());if(d()[lastStep])Ambience.scene('dawn');audioUI();refresh();
 window.Cabinet?.sync(chapterId,s);
 excursion?.start();
+if(inWorkshop()&&!d().wintro&&!dlg.open)workshop.enter();
 if(atlas)atlas.start();
 if(progress.recovered)notice(s.history.length||stars()?'Сохранение было повреждено. Доступные записи восстановлены.':'Сохранение повреждено. Начинаем главу заново.');
 })();

@@ -11,6 +11,16 @@ function createProgress(onUpdate){
     console:['scope'],pond:['scope'],tree:['console']
   };
   const prerequisites={...base,side0:[],side1:['side0'],side2:['side1']};
+  const wind=chapterId===1&&!!window.WindStory;
+  const workshop={wlab:['wnotes','side0'],wboiler:['wsample'],wcore:['wfuel']};
+  // Три прежних опыта остаются самостоятельной цепочкой для старых сохранений.
+  // Порядок остальных записей важен при восстановлении из неполного журнала.
+  if(wind)Object.assign(prerequisites,{
+    wintro:[],wnotes:['wintro'],wsample:['wnotes','side1'],wchem:['wsample'],
+    wfuel:['wchem'],wvent:['wfuel','side2'],wguard:['wvent'],wchoice:['wvent'],wend:['wchoice'],
+    wkit:['wintro'],wenzyme:workshop.wlab,wglow:workshop.wboiler,wseal:workshop.wcore,
+    wtrust:['wintro'],waux:['wkit'],wproof:['wseal']
+  });
   const stars=new Set(adventure.questions.map(q=>q.id));
   const fresh=()=>({room:'hall',done:{},history:[],stars:[],attempts:0,epoch:''});
   const record=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
@@ -28,17 +38,19 @@ function createProgress(onUpdate){
     const done=record(old.done)?old.done:{};
     const ids=union(list(old.history),Object.keys(done).filter(k=>done[k]===true))
       .filter(k=>typeof k==='string'&&Object.hasOwn(prerequisites,k));
+    const unlocked=needs=>needs.every(k=>s.done[k]);
     for(const [id,needs] of Object.entries(prerequisites)){
-      if(ids.includes(id)&&needs.every(k=>s.done[k]))s.done[id]=true;
+      if(ids.includes(id)&&unlocked(needs))s.done[id]=true;
     }
     s.history=ids.filter(k=>s.done[k]);
     s.stars=union([],list(old.stars)).filter(k=>stars.has(k));
     if(Number.isSafeInteger(old.attempts)&&old.attempts>=0)s.attempts=old.attempts;
-    const allowed=id=>typeof id==='string'&&Object.hasOwn(Rooms,id)&&id!=='annex'
+    const allowed=id=>typeof id==='string'&&Object.hasOwn(Rooms,id)&&id!=='annex'&&!Object.hasOwn(workshop,id)
       &&s.done[firstStep]&&(id!=='secret'||s.done[gateStep]);
     if(allowed(old.room))s.room=old.room;
-    if(old.room==='annex'&&Rooms.annex){
-      s.room='annex';
+    const inner=wind&&typeof old.room==='string'&&Object.hasOwn(workshop,old.room);
+    if((old.room==='annex'||inner)&&Rooms.annex){
+      s.room=inner&&Rooms[old.room]&&unlocked(workshop[old.room])?old.room:'annex';
       s.returnRoom=allowed(old.returnRoom)?old.returnRoom:'hall';
     }
     return s;
@@ -62,9 +74,15 @@ function createProgress(onUpdate){
     const old=parse(raw);
     const state=clean(old);
     if(valid(old,state))return state;
-    recovered=true;
     const backup=parse(localStorage.getItem(backupKey));
     const copy=clean(backup);
+    // Если сценарий Мастерской не загрузился, старая прогулка не умеет
+    // прочесть новые этапы. Не записываем поверх них сокращённое прохождение.
+    if(chapterId===1&&!wind&&[old,backup].some(x=>x?.done?.wintro===true||list(x?.history).includes('wintro'))){
+      persistent=false;
+      return record(old)?state:copy;
+    }
+    recovered=true;
     const restored=valid(backup,copy)&&(!record(old)||!old.epoch||state.epoch===copy.epoch)?copy:state;
     write(restored);
     return restored;
@@ -94,7 +112,9 @@ function createProgress(onUpdate){
     if(!persistent)return;
     let latest;
     try{latest=load()}catch{persistent=false;return}
+    if(!persistent)return;
     if(latest.epoch!==state.epoch){
+      delete state.returnRoom;
       Object.assign(state,latest);
       queueMicrotask(()=>onUpdate(true));
       return;

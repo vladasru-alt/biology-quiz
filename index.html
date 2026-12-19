@@ -399,7 +399,7 @@
   @media(max-width:520px){.gdl{grid-template-columns:1fr}.gdl dd{margin-bottom:6px}.gweek{margin-left:0}.gset>span:first-child{flex-basis:100%}}
   @media(prefers-reduced-motion:reduce){.gline.show,.explain.show,.hook.show,.support.show,.chip{animation:none}}
 </style>
-<link rel="stylesheet" href="observatory/cabinet.css?v=1">
+<link rel="stylesheet" href="observatory/cabinet.css?v=2">
 </head>
 <body>
 <div class="wrap">
@@ -602,8 +602,8 @@
 <script src="quiz-data.js"></script>
 <script src="stats.js"></script>
 <script src="observatory/treasure.js?v=2"></script>
-<script src="observatory/collection-data.js?v=2"></script>
-<script src="observatory/cabinet.js?v=3"></script>
+<script src="observatory/collection-data.js?v=3"></script>
+<script src="observatory/cabinet.js?v=4"></script>
 <script src="observatory/sky-bank.js?v=1"></script>
 <script src="observatory/sky-progress.js?v=2"></script>
 <script src="observatory/guest.js?v=1"></script>
@@ -1330,6 +1330,15 @@
   const validGarden=n=>/^[1-4]$/.test(n)?Number(n):0;
   const gardenFrom=validGarden(gardenParams.get('garden'));
   const gardenAtlas=gardenFrom&&gardenParams.get('atlas')==='1';
+  const fromWind=gardenFrom===1&&!gardenAtlas&&gardenParams.get('wind')==='1';
+  // По одному заданию на перенос каждого навыка в другую ситуацию.
+  const windPractice=[
+    ['ch4-020','ch4-001','ch4-054'], // температура и катализ
+    ['ch4-027','ch4-058','ch4-025'], // среда и работа фермента
+    ['ch9-013','ch9-012','ch9-011'], // окисление глюкозы, отношение объёмов газов
+    ['ch9-027','ch9-030','ch9-002'], // превращения энергии и роль кислорода
+    ['ch9-046','ch9-048','ch9-056']  // газообмен
+  ];
   function gardenChapter(key){return validGarden(/^__garden([1-4])$/.exec(key)?.[1]);}
   function gardenUrl(n){
     const url=new URL(location.protocol==='file:'?'./observatory/index.html':'./observatory/',location.href);
@@ -1351,8 +1360,8 @@
       return;
     }
     const key='__garden'+n;
-    $('gardenChapter').textContent='Нулевой сад · Глава '+route.chapter;
-    $('gardenSubject').textContent=route.subject;
+    $('gardenChapter').textContent=fromWind?'Нулевой сад · Мастерская ветра':'Нулевой сад · Глава '+route.chapter;
+    $('gardenSubject').textContent=fromWind?'Ферменты, газы и энергия клетки':route.subject;
     $('gardenReturn').href=gardenUrl(n);
     $('gardenReturn').textContent=gardenAtlas?'Вернуться в атлас':'Вернуться в игру';
     $('gardenStart').textContent=loadSavedSession('garden')?.key===key?'Продолжить тренировку':'Решить 5 вопросов';
@@ -1362,20 +1371,22 @@
     const key='__garden'+n, route=gardenRoutes[n];
     if(!user||!route)return;
     if(loadSavedSession('garden')?.key===key)return resumeSession('garden');
-    const title='Нулевой сад · '+route.subject;
+    const title=fromWind?'Мастерская ветра · Биология и химия':'Нулевой сад · '+route.subject;
     if(!okToReplace(key,title))return;
     // Сначала ещё не встречавшиеся вопросы, затем те, что решали давнее всего.
     const latest=latestByQ();
-    const pool=route.parts.flatMap(([chapter,count])=>{
+    const choose=qs=>shuffle(qs).sort((a,b)=>(latest[a.id]?.t||0)-(latest[b.id]?.t||0));
+    const practice=fromWind?windPractice.map(ids=>choose(ids.map(id=>qLookup[id]?.raw).filter(q=>q&&counted(q)))[0]):[];
+    const pool=practice.length===5&&practice.every(Boolean)?practice:route.parts.flatMap(([chapter,count])=>{
       let qs=QUIZ[chapter].questions.filter(counted);
       if(chapter==='ch8')qs=qs.filter(q=>/пищевод|ротовая полость|желуд|пищеварен|всасыван|кишечник/.test(q.topic));
-      return shuffle(qs).sort((a,b)=>(latest[a.id]?.t||0)-(latest[b.id]?.t||0)).slice(0,count);
+      return choose(qs).slice(0,count);
     });
     session=makeSession(key,title,pool,pool.length);
     beginSession(null,'quizStart');
   }
   if(gardenFrom){
-    $('loginTitle').textContent=gardenRoutes[gardenFrom].subject;
+    $('loginTitle').textContent=fromWind?'Мастерская ветра':gardenRoutes[gardenFrom].subject;
     $('loginHelp').textContent='Введите имя для тренировки по главе из «Нулевого сада». Пять вопросов и разбор ответов. Прогресс сохранится в этом браузере.';
     $('gardenLogin').hidden=false;
     $('gardenLoginBack').href=gardenUrl(gardenFrom);

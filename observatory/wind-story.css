@@ -1,0 +1,44 @@
+/* Четыре помещения мастерской, дела Миры и письмо. */
+#sheet .ws-scene{display:block;width:100%;aspect-ratio:2.55;object-fit:cover;border-radius:14px;border:1px solid #ebbe7763}
+.ws-mail{margin:15px 0;padding:17px 18px 18px;color:#382436;border-radius:4px 18px 5px 13px;background:linear-gradient(135deg,#f3d29a,#ffeabd 45%,#efcb94);font:italic 19px/1.36 Georgia,serif;box-shadow:inset 0 0 0 5px #f0ce920f,inset 0 0 0 6px #985b3745}
+.ws-progress,.ws-line,.ws-tools,.ws-map,.ws-cases{display:grid;gap:9px}
+.ws-progress{font-size:14px;font-weight:600;grid-template-columns:1fr auto;color:#fee0a4;padding-top:5px}
+.ws-progress span+span{color:#95e0da}
+.ws-line{grid-template-columns:repeat(10,1fr);gap:4px;margin:9px 0 14px}
+.ws-line i{border-radius:5px;background:#ffffff21;height:5px}
+.ws-line .lit{background:linear-gradient(90deg,#db9b58,#ffe7a8)}
+.ws-map,.ws-cases{grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0}
+#sheet .ws-room{padding:0 0 10px;display:block;overflow:hidden;font-size:14px}
+#sheet .ws-room.here{border-color:var(--gold);background:#514035}
+#sheet .ws-room .ws-scene{border:0;border-radius:0;aspect-ratio:2.1}
+.ws-room span{display:flex;gap:5px;justify-content:center;align-items:center;margin:9px 4px 0}
+.ws-room svg,.ws-case svg{flex:none}
+#sheet .ws-case{padding:11px 9px;text-align:left;justify-content:flex-start;gap:9px}
+.ws-case b{display:block;font-size:15px;color:#ffe3b7}
+#sheet .ws-case small{display:block;color:#bddde0;text-transform:none;letter-spacing:0;font:400 13px/1.26 system-ui;margin-top:4px}
+.ws-tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ws-tools .action{display:grid;justify-items:center;min-width:0;font-size:14px;padding:9px 2px}
+.ws-tools svg{fill:#dd98432e;stroke:#ffce80;stroke-width:2;stroke-linejoin:round;width:44px}
+.ws-tools .action.ok svg{fill:#418780;stroke:#b0ffe0}
+#sheet .feedback .zc-toast{margin:10px auto 0}
+@media(max-width:424px){
+ .ws-cases{grid-template-columns:minmax(0,1fr)}
+ .ws-progress{font-size:13px}
+ #sheet .ws-room{font-size:13px}
+ .ws-mail{font-size:17px;margin:10px 0}
+ #sheet:has([data-w]) h1{margin-bottom:10px;font-size:25px}
+ #sheet:has([data-w]) p{line-height:1.37}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #sheet>.ws-scene{max-height:120px}
+ #sheet .ws-mail{font-size:16px}
+ #sheet:has([data-w]) h1{font-size:23px;margin:8px 26px 8px 0}
+}
+#sheet .ws-offer{color:#9fe6d7;border-color:#629a9e;background:#1c3847}
+@media(max-width:360px){
+ #sheet:has([data-w]){padding:16px 14px max(16px,calc(var(--safeB) + 12px))}
+ #sheet:has([data-w]) .quote{font-size:16px;line-height:1.32;padding:10px 12px}
+ #sheet:has([data-w]) .buttons .action{font-size:15px;padding:9px;min-height:46px}
+ #sheet:has([data-w]) .ws-mail{font-size:16px;padding:13px}
+ #sheet:has([data-w])>.ws-scene{aspect-ratio:2.85}
+}

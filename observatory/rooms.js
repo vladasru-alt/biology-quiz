@@ -26,13 +26,15 @@ if(trip){
     ...trip.steps.map(({spot},i)=>['side'+i,spot,...trip.points[i]])
   ]};
 }
+const wind=chapterId===1?window.WindStory:null;
+if(trip&&wind)wind.install(Rooms,Images);
 const islandPanorama='img/haven.webp';
 const railPanorama='img/valley.webp';
 function makeWorld(interact,talk){
   const el=id=>document.getElementById(id), view=el('view'),world=el('world'), layer=el('actors').getContext('2d');
   const min=Math.min,max=Math.max,clamp=(v,l,r)=>max(l,min(r,v));
   const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let initial=true,important=0,lit=false;
+  let initial=true,important=0,lit=false,windState=null;
   let room='hall', scale, offset=0, range=0, followed=true, dest=null, pan=null, drag=null, reduced=quiet;
   const hero={x:212,y:222,d:'front'},cat={x:246,y:223,d:'front'};
   const pressed=new Set(),keys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD'];
@@ -62,14 +64,18 @@ function makeWorld(interact,talk){
     room=name;initial=room==='hall'&&!from;
     el('place').src=Images[room];
     el('room').textContent=Rooms[room].name;
-    Ambience.scene(room==='annex'?trip.music:room);dest=pan=null;followed=false;
+    Ambience.scene(Rooms[room].music||(room==='annex'?trip.music:room));dest=pan=null;followed=false;
     const gate=name!=='annex'&&Rooms[name].points.find(([id])=>id===from);
-    hero.x=gate?gate[2]:focus||(initial?Math.min(222,opening()+24):213); hero.y=room==='annex'?trip.floor+4:219; hero.d='front';
+    hero.x=gate?gate[2]:focus||(initial?Math.min(222,opening()+24):213); hero.y=Rooms[room].floor?Rooms[room].floor+4:room==='annex'?trip.floor+4:219; hero.d='front';
     cat.x=hero.x+(hero.x>350?-33:33);cat.y=hero.y+2;cat.d='front';
     position(middle(initial?opening():hero.x));
     if(!quiet&&from)world.animate([{opacity:.25},{opacity:1}],{duration:350});
   }
   function drawPoints(target,done){
+    if(wind?.inside(room)){
+      windState=done;
+      wind.update(room,done,Rooms,Images,el('place'));
+    }else windState=null;
     important=point(target)?.[2]||0;lit=room==='annex'?done.side2:done[lastStep];position(offset);
     el('points').innerHTML=Rooms[room].points.map(([id,title,x,y])=>{
       const main=target===id,door=!!Rooms[id],seen=!!done[id]&&!door;
@@ -80,6 +86,7 @@ function makeWorld(interact,talk){
   }
   function point(id){return Rooms[room].points.find(p=>p[0]===id)}
   function floor(x){
+    if(Rooms[room].floor)return Rooms[room].floor;
     if(room==='annex')return trip.floor;
     x=Math.round(x);
     if(TIDE)return room==='garden'?215:room==='lab'?222:230;
@@ -207,7 +214,8 @@ function makeWorld(interact,talk){
       layer.fillStyle=`rgba(255,218,126,${a*.22})`;layer.fillRect(u-1,v-1,3,3);
       layer.fillStyle=`rgba(255,249,206,${a})`;layer.fillRect(u,v,1,1);
     }
-    if(room==='annex'&&lit)trip.paint(layer,t);
+    if(windState)wind.paint(layer,room,windState,t,quiet);
+    else if(room==='annex'&&lit)trip.paint(layer,t);
     if(TIDE&&room==='hall'&&lit){
       // После финала маяк остаётся видимым с берега, в том числе при повторном входе.
       layer.save();layer.translate(240,44);

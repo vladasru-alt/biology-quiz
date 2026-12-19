@@ -1,0 +1,14 @@
+/* Уравнение и архив используют ту же рамку приборов, что и дневник. */
+.wc-panel .wc-dial{display:grid;grid-template-columns:3em repeat(4,minmax(0,1fr));gap:6px;align-items:center}
+.wc-dial strong{color:#ffdc9f;font-size:17px}
+#sheet .wc-dial .action{padding:5px;min-height:44px;font-size:17px;font-variant-numeric:tabular-nums}
+.wc-reaction{background:#16333f;color:#a8eadf;border-left:3px solid #75cebc;border-radius:10px;padding:10px;text-align:center;font-size:14px}
+.wc-reaction b{font-size:16px}
+.wc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-height:620px) and (orientation:portrait){
+ #sheet:has(.wc-panel) .wc-diagram{max-height:19dvh}
+ .wc-panel .action{font-size:14px;padding:7px}
+}
+@media(max-height:530px) and (min-width:580px) and (orientation:landscape){
+ #sheet:has(.wc-panel) .wc-diagram{max-height:38dvh}
+}

@@ -66,7 +66,7 @@ const trips=window.SideTrip=[
   }}
 ];
 window.createExcursion=({s,progress,travel,switchChapter,show,close,mark,recordAnswer,
-    btn,main,group,p,grid,feedback,art,note,mix,entry,goal} )=>{
+    btn,main,group,p,grid,feedback,art,note,mix,entry,goal,enterWind} )=>{
  const n=chapterId,here=trips[n-1],count=()=>progress.sideCount(n);
  const total=()=>trips.filter((_,i)=>progress.sideCount(i+1)===3).length;
  const item=['side2',here.sym,...here.item];
@@ -77,11 +77,13 @@ window.createExcursion=({s,progress,travel,switchChapter,show,close,mark,recordA
  const back=()=>travel(s.returnRoom||'hall');
  function visit(number){
    if(number!==n)return switchChapter(number,true);
+   if(n===1&&window.WindStory&&enterWind)return enterWind();
    if(s.room!=='annex')travel('annex');else close()
  }
  function card(number){
    const scene=trips[number-1],k=progress.sideCount(number);
-   return btn(`<img src="${scene.img}" alt=""><span><b>${scene.name}</b><small>${k===3?scene.item[0]:scene.quest}</small></span><em>${k===3?'✓':k+'/3'}</em>`,
+   const caption=number===1&&window.WindStory?'Последний вдох дракона · 4 зала':scene.quest;
+   return btn(`<img src="${scene.img}" alt=""><span><b>${scene.name}</b><small>${k===3?scene.item[0]:caption}</small></span><em>${k===3?'✓':number===1?'→':k+'/3'}</em>`,
      ()=>visit(number),'side-card',`data-side-room="${number}"`)
  }
  function button(){
@@ -94,7 +96,7 @@ window.createExcursion=({s,progress,travel,switchChapter,show,close,mark,recordA
       p('Четыре находки сложились в маленький мир. За один оборот поезда здесь проходит целая осень. Дракон греет лапами стекло, чтобы последняя песчинка не замёрзла.')+
       '<div class="side-time" aria-live="polite" data-time>Рассвет. Дракон делает первый вдох, и с травы слетают капельки росы.</div>'+
       group(btn('Перевернуть часы',turn,'primary','data-turn')) :
-      p('В каждой сцене три опыта и одна находка. Собери все четыре, чтобы открыть «Остров в часах».'))+
+      p('В Мастерской ветра расследуй исчезновение механика. В остальных сценах пройди по три опыта. Собери четыре находки, чтобы открыть «Остров в часах».'))+
     '<div class="side-route">'+trips.map((_,i)=>card(i+1)).join('')+'</div>'+
     (s.room==='annex'?group(btn('Вернуться в главу',back,'','data-side-back')):'')+
     note(progress.persistent?'Находки хранятся вместе с главами в этом браузере.':'Хранилище недоступно. При смене главы находки пропадут.'),

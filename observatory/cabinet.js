@@ -152,6 +152,53 @@
    return `<div class="zc-scene">${pet}${slots}${button(all(s)?'secret':'legends',s.crown?chest(3):icon('legends'),'portal','', 'aria-label="Тайная комната"')}
      ${s.placed.includes(9)?'<span class="zc-leaves" aria-hidden="true">❧　 ❧　　　 ❧</span>':''}</div>`
  }
+ // Один и тот же медальон в витрине и на странице награды.
+ const dragonJewel=`<svg class="zc-dragon" viewBox="0 0 220 184" aria-hidden="true">
+   <defs>
+    <linearGradient id="zc-copper" x2=".3" y2="1">
+     <stop stop-color="#fff6b9"/><stop offset=".21" stop-color="#f2a457"/>
+     <stop offset=".47" stop-color="#904323"/><stop offset=".7" stop-color="#ffd698"/>
+     <stop offset="1" stop-color="#9c4421"/>
+    </linearGradient>
+    <radialGradient id="zc-ember" cx=".49" cy=".38" r=".62">
+     <stop stop-color="#fff5a7"/><stop offset=".36" stop-color="#ffb127"/>
+     <stop offset=".69" stop-color="#e24023"/><stop offset="1" stop-color="#700e27"/>
+    </radialGradient>
+    <g id="zc-dwing" stroke="url(#zc-copper)" stroke-linejoin="round" stroke-linecap="round">
+     <path d="M84 82Q71 42 48 34L6 23Q31 48 26 71Q52 75 48 99Q73 92 80 134L94 115Z" fill="#34203a" stroke-width="6"/>
+     <path d="M78 79Q66 60 18 34Q43 53 52 88Q55 72 78 79ZM66 71L80 110" fill="#8b453d" stroke-width="3"/>
+     <path d="M76 94Q62 78 59 92M27 48L34 66L42 68M19 31L53 43" fill="none" stroke-width="2"/>
+     <circle cx="49" cy="43" r="5" stroke-width="3" fill="#64f2da"/>
+    </g>
+    <path id="zc-dcore" d="M110 151C87 127 59 111 59 82C59 54 89 43 110 67C131 43 161 54 161 82C161 111 133 127 110 151Z"/>
+   </defs>
+   <circle cx="110" cy="92" r="74" stroke="#ffce78" stroke-opacity=".32" fill="none"/>
+   <circle cx="110" cy="92" r="70" stroke="#f9cd86" stroke-width="4" stroke-dasharray="1 8.16" fill="none"/>
+   <g fill="#402031" stroke="url(#zc-copper)" stroke-width="5">
+    <circle cx="110" cy="20" r="10"/><path d="M94 63L110 27L126 63ZM100 146L110 172L120 146Z"/>
+   </g>
+   <use href="#zc-dwing"/><use href="#zc-dwing" transform="translate(220) scale(-1 1)"/>
+   <use href="#zc-dcore" fill="#582024" stroke="#3f1d2e" stroke-width="22"/>
+   <use href="#zc-dcore" fill="url(#zc-ember)" stroke="url(#zc-copper)" stroke-width="14"/>
+   <use href="#zc-dcore" fill="none" stroke="#ffe798" stroke-width="2"/>
+   <path d="M110 67L82 84L59 82L89 56ZM110 67L138 84L161 82L131 56Z" fill="#fff3b2" opacity=".52"/>
+   <path d="M82 84L110 151L138 84L110 108Z" fill="#c72613" opacity=".57"/>
+   <path d="M59 82L82 84L110 151M161 82L138 84L110 151M82 84L110 108L138 84" stroke="#ffdb80" stroke-width="1.6" fill="none"/>
+   <path d="M110 75Q112 95 130 96Q112 97 110 119Q108 97 90 96Q108 95 110 75" fill="#fffde8"/>
+   <circle cx="110" cy="46" r="4" fill="#9ffce9"/>
+   <path d="M72 77Q76 65 88 65" stroke="#fffce4" stroke-width="4" stroke-linecap="round" fill="none"/>
+ </svg>`;
+ const hasHeart=s=>data.wind&&s.bag.includes('1.wheart');
+ function wheart(s){
+   if(!hasHeart(s))return home(s);
+   return title('Мастерская ветра · особая награда',data.wind['1.wheart'])+
+     '<div class="zc-wind-beat"><div class="zc-dais">'+dragonJewel+'</div>'+
+     copy('Внутри янтаря дрожит искра. Два удара, короткая пауза. За стеной расправляются меха.')+
+     act('beat','Послушать сердцебиение')+
+     '<p role="status" class="zc-rhythm"></p></div>'+
+     '<div class="zc-sub"><b>Зачем сердцу кислород?</b>'+
+     copy('Клетки сердечной мышцы расходуют АТФ при каждом сокращении. Кислород нужен им, чтобы пополнять запас АТФ при аэробном дыхании.')+'</div>'
+ }
  function home(s){
    const i=s.pets.indexOf(0),a=s.built.findIndex((v,j)=>!v&&s.parts[j]===T.need(j)),r=s.relics.findIndex((v,j)=>ready(s,j));
    const step=s.streak%10,goal=step<3?3:step<5?5:10;
@@ -165,7 +212,8 @@
    const onward=Math.max(0,s.finished.indexOf(false));
    const link=game?(document.getElementById('trainer')?act('trainer','Перейти в тренажёр',0,true,'outline'):''):
      act('go','В игру · '+chapters[onward],onward,true,'outline');
-   return title('Нулевой сад · '+html(name||'Гость'),'Кабинет коллекций')+desk(s)+suggest+
+   return title('Нулевой сад · '+html(name||'Гость'),'Кабинет коллекций')+desk(s)+
+     (hasHeart(s)?row(dragonJewel,data.wind['1.wheart'],'Мастерская ветра · Послушать','wheart'):'')+suggest+
      button('guide',chest([3,5,10].indexOf(goal))+`<span><b>${['Бронзовый','Серебряный','Золотой'][[3,5,10].indexOf(goal)]} сундук · ${step}/${goal}</b>
      <span class="zc-meter"><i style="width:${100*step/goal}%"></i></span><span>Осталось верных подряд · ${goal-step}</span></span>`+icon('help'),'row')+
      `<div class="zc-stats">${[s.pets.filter(v=>v>=0).length,totals(s.built),totals(s.relics)].map((v,j)=>{
@@ -182,6 +230,9 @@
      return '<section class="zc-sub"><b>'+numbers[i]+' · '+chapters[i]+'</b>'+
        copy(found.map(id=>items[id]).join(' · '))+'</section>'
    });
+   const ids=Object.keys(data.wind||{}),wind=ids.filter(id=>s.bag.includes(id));
+   if(wind.length)groups.push('<section class="zc-sub"><b>Мастерская ветра · '+wind.length+' из '+ids.length+'</b>'+
+     copy(wind.map(id=>data.wind[id]).join(' · '))+'</section>');
    return title('Кабинет коллекций','Сумка Веги')+
      copy('Здесь остаются твои находки, даже если начать главу заново.')+groups.join('')
  }
@@ -291,9 +342,10 @@
     ['Сохранения','При входе в тренажёр гостевые находки добавятся в выбранный профиль в этом браузере. Очистка данных сайта удалит коллекцию.']
    ].map(([h,t])=>'<div class="zc-sub"><b>'+h+'</b>'+copy(t)+'</div>').join('')+act('home','В кабинет')
  }
- const views={home,bag,animals,items,legends,pet,artifact,relic,guide,secret};
- const parent={bag:'home',pet:'animals',artifact:'items',relic:'legends',secret:'legends',guide:'home'};
+ const views={home,bag,animals,items,legends,pet,artifact,relic,guide,secret,wheart};
+ const parent={bag:'home',wheart:'home',pet:'animals',artifact:'items',relic:'legends',secret:'legends',guide:'home'};
  function render(reset=true){
+   stopBeat();
    const s=T.state(name);
    const tab=parent[page]||page;
    const scroll=$('.zc-content')?.scrollTop||0;
@@ -327,6 +379,50 @@
    location.assign(path.href)
  }
  let audio;
+ let beat;
+ function stopBeat(){
+   if(!beat)return;
+   clearTimeout(beat.timer);
+   beat.out?.disconnect();
+   beat.btn.textContent='Послушать сердцебиение';
+   $('.zc-dais')?.classList.remove('zc-pulse');
+   beat=null
+ }
+ async function heartbeat(btn){
+   const status=$('.zc-rhythm');
+   if(beat){stopBeat();status.textContent='';return}
+   const run=beat={btn};
+   btn.textContent='Остановить';
+   status.textContent='Тук-тук… Пауза. Тук-тук…';
+   try{
+     const A=window.AudioContext||window.webkitAudioContext;
+     audio=audio||new A();
+     if(audio.state==='suspended')await audio.resume();
+     if(run!==beat)return;
+     run.out=audio.createGain();
+     run.out.connect(audio.destination);
+     const start=audio.currentTime;
+     for(let i=0;i<4;i++){
+       // Вторая, более короткая доля звучит немного выше.
+       for(const [delay,hz,volume] of [[0,156,.21],[.21,198,.14]]){
+         const at=start+.9*i+delay;
+         const osc=audio.createOscillator(),g=audio.createGain();
+         osc.frequency.setValueAtTime(hz,at);
+         osc.frequency.exponentialRampToValueAtTime(hz*.54,at+.14);
+         g.gain.setValueAtTime(0,at);
+         g.gain.linearRampToValueAtTime(volume,at+.016);
+         g.gain.exponentialRampToValueAtTime(.0001,at+.17);
+         osc.connect(g).connect(run.out);
+         osc.start(at);osc.stop(at+.18)
+       }
+     }
+   }catch{
+     if(run!==beat)return;
+     status.textContent='Звук недоступен. Тук-тук… Пауза. Тук-тук…'
+   }
+   $('.zc-dais').classList.add('zc-pulse');
+   run.timer=setTimeout(stopBeat,3600)
+ }
  function tune(){
    const A=window.AudioContext||window.webkitAudioContext;
    if(!A)return false;
@@ -351,6 +447,7 @@
    if(!b||b.disabled)return;
    const k=b.dataset.z,i=Number(b.dataset.i);
    if(k==='close'){cabinet.close();return}
+   if(k==='beat'){heartbeat(b);return}
    if(Object.hasOwn(views,k)){show(k,i);return}
    if(k==='go'){go(i);return}
    if(k==='trainer'){document.getElementById('trainer')?.click();return}
@@ -381,7 +478,8 @@
    }
  });
  cabinet.addEventListener('keydown',e=>e.stopPropagation());
- cabinet.addEventListener('close',()=>{companion();if(!cabinet.open)cabinet.replaceChildren()});
+ cabinet.addEventListener('close',()=>{stopBeat();companion();if(!cabinet.open)cabinet.replaceChildren()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBeat()});
  function refresh(){
    companion();
    if(!cabinet.open)return;

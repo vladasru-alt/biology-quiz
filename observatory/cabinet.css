@@ -57,6 +57,15 @@ body:has(#collectionCabinet[open]){overflow:hidden}
 #collectionCabinet .zc-row b,.zc-sub b{color:var(--zc-gold);display:block;font-size:16px;margin-bottom:4px}
 #collectionCabinet .zc-row span span{display:block;font-size:14px;line-height:1.35;color:var(--zc-fog)}
 #collectionCabinet .zc-row svg{width:18px;color:var(--zc-green)}
+#collectionCabinet [data-z="wheart"]{background:radial-gradient(circle at 12% 50%,#95342977,transparent 34%),linear-gradient(120deg,#492233,#262338 77%);border-color:#cf925e}
+#collectionCabinet .zc-row .zc-dragon{width:clamp(60px,18vw,86px);flex:none}
+#collectionCabinet [data-z="wheart"] b{color:#ffe7b2}
+#collectionCabinet [data-z="wheart"] span span{color:#f6d8bc}
+.zc-dais{margin:auto;width:clamp(174px,29vh,262px);max-width:100%;background:radial-gradient(closest-side,#eb733c66,#96374742 68%,transparent)}
+.zc-dragon{display:block;width:100%;filter:drop-shadow(0 4px 6px #270612aa)}
+.zc-pulse .zc-dragon{animation:zc-beat .9s ease-out 4}
+@keyframes zc-beat{0%,19%,45%,100%{transform:scale(1)}7%{transform:scale(1.085);filter:drop-shadow(0 0 9px #ffa348cc)}29%{transform:scale(1.05);filter:drop-shadow(0 0 6px #ffa348aa)}}
+#collectionCabinet .zc-rhythm{min-height:1.5em;color:var(--zc-gold)}
 .zc-meter{display:block;height:6px;margin:8px 0;background:#07091b;border-radius:9px;overflow:hidden}
 .zc-meter i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#6fd4d1,#ffdb87)}
 .zc-stats{display:flex;gap:8px;margin:14px 0 0}
@@ -111,6 +120,9 @@ body:has(#collectionCabinet[open]){overflow:hidden}
  #collectionCabinet[open]{grid-template-columns:1fr 90px;grid-template-rows:auto minmax(0,1fr)}
  .zc-tabs{grid-area:1/2/3/3;flex-direction:column;border:0}.zc-top{padding:0 6px}.zc-pad{max-width:555px;margin:auto}
  #collectionCabinet .zc-tab{width:100%;min-height:44px}
+ .zc-wind-beat{display:grid;grid-template-columns:32% minmax(0,1fr);column-gap:10px;row-gap:6px;align-items:center}
+ .zc-wind-beat .zc-dais{grid-row:1/4;width:100%}
+ #collectionCabinet .zc-wind-beat p,#collectionCabinet .zc-wind-beat .zc-primary{font-size:14px;margin:0}
 }
 @media(prefers-reduced-motion:reduce){
  #collectionCabinet *,#collectionCabinet :before,.zc-companion .zc-sprite,.zc-toast{animation:none!important;transition:none!important}

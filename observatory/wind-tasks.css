@@ -1,0 +1,42 @@
+/* Карманные приборы мастерской. Показания продублированы текстом и знаками. */
+#sheet:has(.wt-panel)>.illustration{
+  background:radial-gradient(ellipse at 52% 47%,#263654,#12182c 80%);
+  border:1px solid #9a78516b;box-shadow:inset 0 0 0 3px #111627
+}
+.wt-chart text[fill="#4d5a77"]{fill:#acbce0}
+.wt-panel{display:grid;gap:10px;min-width:0}
+.wt-panel .wt-keys{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.wt-panel .wt-col{grid-template-columns:minmax(0,1fr)}
+.wt-panel .action{min-width:0;min-height:46px;font-size:15px;padding:9px 7px;gap:7px;line-height:1.25;text-wrap:pretty;hyphens:auto}
+.wt-panel .action.wt-line{justify-content:start;text-align:left}
+.wt-panel .action.wt-muted{border:1px dashed #a5a9c3;box-shadow:none;color:#e0dff5;background:#1012256e}
+.wt-panel .action .wt-pin{display:grid;place-items:center;flex:none;border-radius:50%;width:25px;height:25px;border:1px solid currentColor;font-variant-numeric:tabular-nums}
+.wt-panel .action.wt-page:not(.selected){color:#ffe4b2;background:linear-gradient(115deg,#493346,#382e42);border-color:#a48362}
+.wt-panel button:focus-visible{outline-offset:1px}
+.wt-panel .feedback{margin:0;padding:10px 12px}
+.wt-panel .wt-log{display:block;letter-spacing:.04em;color:#acebda;font-size:14px;font-weight:600}
+.wt-panel .wt-wire:not(.ok){border-left:3px solid #aa8759}
+#sheet:has(.wt-panel)>p{margin:8px 0 12px}
+#sheet:has(.wt-panel)>h1{margin-bottom:10px}
+#sheet:has(.wt-panel) svg.wt-chart{max-height:20dvh}
+@media(max-width:380px){
+ #sheet:has(.wt-panel){padding:17px 14px max(18px,calc(var(--safeB) + 14px));font-size:15px}
+ #sheet:has(.wt-panel)>.eyebrow{letter-spacing:.055em}
+ #sheet:has(.wt-panel)>h1{font-size:23px}
+ #sheet:has(.wt-panel)>.illustration{margin:7px 0;padding:4px}
+ .wt-panel .action{font-size:14px;min-height:45px}
+}
+@media(max-height:530px) and (min-width:580px) and (orientation:landscape){
+ #sheet:has(.wt-panel){align-content:start;grid-template-columns:42% minmax(0,1fr)}
+ #sheet:has(.wt-panel)>.illustration{padding:3px}
+ #sheet:has(.wt-panel) svg.wt-chart{max-height:36dvh}
+ #sheet:has(.wt-panel)>p{grid-area:1/2;margin:0}
+ #sheet:has(.wt-panel)>.wt-panel{grid-area:2/2/15/3;align-self:start}
+ .wt-panel,.wt-panel .wt-keys{gap:6px}
+ .wt-panel .action{min-height:44px;font-size:14px;padding:7px}
+}
+@media(max-height:620px) and (orientation:portrait){
+ #sheet:has(.wt-panel) svg.wt-chart{max-height:15.5dvh}
+ #sheet:has(.wt-panel)>p{line-height:1.32;margin:7px 0 9px}
+ .wt-panel{gap:7px}
+}
